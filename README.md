@@ -3,6 +3,8 @@
 A small Forth-like language with named parameters, local variables, and values
 that know their type. It is written in Standard C, with no dependencies.
 
+Forthright was designed by Blake McBride.
+
 ```forth
 : hypotenuse { a b -- c }       \\ The longest side of a right triangle.
     a a *  b b * +  sqrt ;
@@ -35,7 +37,7 @@ of the manual lists the differences.
 You need a C11 compiler and `make`:
 
 ```sh
-git clone https://github.com/<username>/Forthright.git
+git clone https://github.com/blakemcbride/Forthright.git
 cd Forthright
 make
 make test
@@ -136,4 +138,4 @@ installed. On one Linux machine, against Lua 5.4 (below 1 is faster than Lua):
 
 ## License
 
-BSD 2-Clause. See [`LICENSE`](LICENSE).
+BSD 2-Clause. Copyright (c) 2026 Blake McBride. See [`LICENSE`](LICENSE).
