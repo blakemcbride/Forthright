@@ -3,7 +3,8 @@
 A small Forth-like language with named parameters, local variables, and values
 that know their type. It is written in Standard C, with no dependencies.
 
-Forthright was designed by Blake McBride.
+Forthright was designed by Blake McBride. Its home is
+<https://github.com/blakemcbride/Forthright>.
 
 ```forth
 : hypotenuse { a b -- c }       \\ The longest side of a right triangle.
