@@ -41,6 +41,8 @@ typedef struct Arr {
 } Arr;
 
 #define MAX_LEN     ((size_t)1 << 28)   /* of a string or an array */
+#define MAX_CELLS   (SIZE_MAX / sizeof(Cell) < MAX_LEN ? \
+                     SIZE_MAX / sizeof(Cell) : MAX_LEN)     /* that fit in memory */
 
 #define IS_OBJ(c)   ((c).tag >= T_STR)
 #define RETAIN(c)   do { if (IS_OBJ(c)) (c).u.obj->refs++; } while (0)

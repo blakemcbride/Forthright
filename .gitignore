@@ -6,3 +6,7 @@
 /manual/build/
 
 /.blake/
+
+# made by Makefile.msvc
+/forthright.exe
+/forthright.lib

@@ -7,6 +7,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include "vm.h"
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
 
 static char *read_all(FILE *f)
 {
@@ -108,6 +112,10 @@ int main(int argc, char **argv)
 {
     VM *vm = vm_new();
     int rc = 0;
+#ifdef _WIN32
+    SetConsoleCP(CP_UTF8);      /* strings are UTF-8 */
+    SetConsoleOutputCP(CP_UTF8);
+#endif
     vm_register(vm, "bye", bye);
     vm_register(vm, "halt", halt);
     vm_register(vm, "args", args);

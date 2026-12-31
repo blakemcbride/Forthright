@@ -30,7 +30,7 @@ Str *vm_str_new(VM *vm, size_t n)
 /* An array of n cells, contents not set. */
 Arr *vm_arr_new(VM *vm, size_t n)
 {
-    Arr *a = n <= MAX_LEN ? malloc(sizeof *a) : NULL;
+    Arr *a = n <= MAX_CELLS ? malloc(sizeof *a) : NULL;
     Cell *v = a ? malloc((n ? n : 1) * sizeof *v) : NULL;
     if (!v) {
         free(a);
@@ -397,7 +397,7 @@ int vm_arr_push(VM *vm, Arr *a, Cell x)
 {
     if (a->len == a->cap) {
         size_t cap = a->cap * 2;
-        Cell *v = cap <= MAX_LEN ? realloc(a->v, cap * sizeof *v) : NULL;
+        Cell *v = cap <= MAX_CELLS ? realloc(a->v, cap * sizeof *v) : NULL;
         if (!v)
             return too_big(vm);
         a->v = v;

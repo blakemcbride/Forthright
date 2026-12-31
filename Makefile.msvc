@@ -1,0 +1,56 @@
+# Forthright: Windows build with Microsoft's compiler
+#
+#   nmake /f Makefile.msvc          forthright.exe and forthright.lib
+#   nmake /f Makefile.msvc test     the C interface tests
+#   nmake /f Makefile.msvc clean
+#
+# Use a "Developer Command Prompt" of Visual Studio 2019 (16.8) or later, which
+# has C11.  See Windows.md for the other ways to build.
+
+CC     = cl
+CFLAGS = /nologo /std:c11 /O2 /W3 /D_CRT_SECURE_NO_WARNINGS
+B      = build\msvc
+
+OBJS = $(B)\compile.obj $(B)\run.obj $(B)\dict.obj $(B)\space.obj \
+       $(B)\image.obj $(B)\doc.obj $(B)\dir.obj $(B)\prims.obj \
+       $(B)\value.obj $(B)\data.obj $(B)\api.obj $(B)\text.obj \
+       $(B)\files.obj $(B)\lib.obj
+
+all: forthright.exe forthright.lib
+
+forthright.exe: $(B)\main.obj $(B)\forthright.res forthright.lib
+	$(CC) /nologo /Fe$@ $(B)\main.obj forthright.lib $(B)\forthright.res /link /MANIFEST:NO
+
+forthright.lib: $(OBJS)
+	lib /nologo /OUT:$@ $(OBJS)
+
+{src}.c{$(B)}.obj:
+	$(CC) $(CFLAGS) /c /Fo$@ $<
+
+$(OBJS) $(B)\main.obj: $(B)\made src\vm.h src\forthright.h
+
+$(B)\made:
+	if not exist $(B) mkdir $(B)
+	echo made > $@
+
+# The words in lib.fr are built into the library.
+$(B)\lib.obj: $(B)\lib.c
+	$(CC) $(CFLAGS) /c /Fo$@ $(B)\lib.c
+$(B)\lib.c: src\lib.fr $(B)\embed.exe
+	$(B)\embed.exe < src\lib.fr > $@
+$(B)\embed.exe: src\embed.c $(B)\made
+	$(CC) $(CFLAGS) /Fo$(B)\embed.obj /Fe$@ src\embed.c
+
+# The manifest makes Windows use UTF-8 for file names.
+$(B)\forthright.res: windows\forthright.rc windows\forthright.manifest $(B)\made
+	rc /nologo /fo $@ windows\forthright.rc
+
+test: $(B)\api-test.exe
+	$(B)\api-test.exe
+$(B)\api-test.exe: tests\api.c forthright.lib
+	$(CC) $(CFLAGS) /Isrc /Fo$(B)\api-test.obj /Fe$@ tests\api.c forthright.lib
+
+clean:
+	if exist build\msvc rmdir /s /q build\msvc
+	if exist forthright.exe del forthright.exe
+	if exist forthright.lib del forthright.lib

@@ -56,6 +56,23 @@ example: $(B)/libforthright.a
 bench: forthright
 	bash bench/run.sh
 
+# A Windows program, made on another system.  It is tested with Wine:
+#   make windows windows-test
+# WINCC must accept a resource file; zig does.
+WINCC = zig cc -target x86_64-windows-gnu
+W     = build/windows
+WINSRC = $(LIB:%=src/%.c) $(B)/lib.c
+
+windows: $(W)/forthright.exe $(W)/api-test.exe
+$(W)/forthright.exe: src/main.c $(WINSRC) $(HEADERS) windows/forthright.rc windows/forthright.manifest
+	mkdir -p $(W)
+	$(WINCC) $(CFLAGS) -o $@ src/main.c $(WINSRC) windows/forthright.rc
+$(W)/api-test.exe: tests/api.c $(WINSRC) $(HEADERS)
+	mkdir -p $(W)
+	$(WINCC) $(CFLAGS) -Isrc -o $@ tests/api.c $(WINSRC)
+windows-test: windows
+	sh tests/wine.sh $(W)
+
 # The printed manual: manual/forthright.pdf.  Needs LaTeX.
 manual:
 	$(MAKE) -C manual
@@ -67,4 +84,4 @@ manual-check: all
 clean:
 	rm -rf build forthright libforthright.a
 
-.PHONY: all test check example bench manual manual-check clean
+.PHONY: all test check example bench manual manual-check windows windows-test clean

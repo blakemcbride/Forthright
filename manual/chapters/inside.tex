@@ -58,7 +58,7 @@ A table with each word records which source line its code came from. It is used 
 
 The interpreter is a loop around a C \code{switch}. Many Forth systems are faster because they generate machine code, or
 use extensions of a particular compiler. Forthright is Standard C, so it runs wherever there is a C compiler. The one exception is \code{dir.c}: Standard C cannot list a directory, so
-that file uses POSIX. It can be compiled with \code{NO\_DIRECTORIES} defined, and then only the words that list directories are missing.
+that file has one version for POSIX and one for Windows. For other systems, it can be compiled with \code{NO\_DIRECTORIES} defined, and then only the words that list directories are missing.
 
 Safety costs little. For arithmetic, one test checks that both values are integers. Room on the stack is checked once on
 entry to a word and at each jump, rather than at each instruction.

@@ -48,11 +48,12 @@ make test
 This makes the program `forthright` and the library `libforthright.a`. To use
 another compiler: `make CC=clang B=build-clang test`.
 
-It is developed and tested on Linux with GCC and Clang. Listing directories needs
-POSIX; if a system lacks it, add `-DNO_DIRECTORIES` to `CFLAGS`, and everything
-else works. The source uses no
-compiler extensions and generates no machine code, so it should build elsewhere,
-but that has not been tried.
+It is developed and tested on Linux with GCC and Clang. For Windows, see
+[`Windows.md`](Windows.md): the Windows program passes all tests under Wine, but
+has not been tried on Windows itself. The source generates no machine code and
+uses no compiler extensions, so it should build elsewhere too. Only listing
+directories needs more than Standard C; on a system with neither POSIX nor
+Windows, add `-DNO_DIRECTORIES` to `CFLAGS`, and everything else works.
 
 ## Running
 
@@ -138,6 +139,7 @@ installed. On one Linux machine, against Lua 5.4 (below 1 is faster than Lua):
 |---|---|
 | `make test` | runs the language and C interface tests, and the examples in this file and `MANUAL.md` |
 | `make check` | runs them with the address and undefined-behavior sanitizers |
+| `make windows-test` | builds the Windows program with `zig` and tests it with Wine |
 | `make manual-check` | runs the examples in the full manual (needs Python 3) |
 
 ## License

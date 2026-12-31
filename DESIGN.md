@@ -11,8 +11,8 @@ manual, and `manual/` has the full one in LaTeX (`make manual`, `make manual-che
   prompt, a one-pass compiler, and an implementation one person can understand.
 - Named parameters and local variables that hold a value of any type.
 - Integers, floats and strings as ordinary values, with one `+` for numbers.
-- Standard C11 only, except that `dir.c` uses POSIX to list directories and can be
-  switched off: no compiler extensions, no assembly, no native code
+- Standard C11 only, except that `dir.c` uses POSIX or Windows to list
+  directories and can be switched off: no compiler extensions, no assembly, no native code
   generation.
 - Mistakes give a clear error message, not a crash.
 
