@@ -325,6 +325,7 @@ At the prompt, `namespace geometry` lets you try its private words.
 | `namespace-list` | -- array | the same as `[ name words bytes ]` for each |
 | `save-namespace` | name file -- | write one as source; `include` loads it |
 | `erase-namespace` | name -- | remove one; code that uses it keeps working |
+| `erase-all` | ... -- | clear the whole system: every namespace and the stack |
 | `save-all` | file -- | write all of them to one portable binary file |
 | `load-all` | file -- | replace those that are in the file |
 

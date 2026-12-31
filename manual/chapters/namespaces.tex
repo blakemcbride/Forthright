@@ -146,6 +146,9 @@ namespace main
 As when a word is redefined, code that already uses the erased words keeps working. Only the names are gone. The
 memory is freed as soon as it can be: what is still used stays, and the rest goes at once.
 
+\code{erase-all} clears the whole system.\index{erasing everything} It erases every namespace, empties the stack, and puts you back in \code{main}, as if you had
+just started. It does not ask whether you are sure, so save first what you want to keep.
+
 \section{Saving your work}
 \label{sec:saving}
 

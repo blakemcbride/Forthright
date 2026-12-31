@@ -411,6 +411,10 @@ used by two namespaces is counted in both. The number of bytes differs between s
 \entry{erase-namespace}{name -{}-}\index{erase-namespace@\code{erase-namespace}}%
 Removes all words of a namespace. Code that uses them keeps working. Words written in C stay. \code{main} and the current namespace become empty, but still exist.
 
+% word: erase-all
+\entry{erase-all}{... -{}-}\index{erase-all@\code{erase-all}}%
+Erases all namespaces, empties the stack, and makes \code{main} the current namespace. Built-in words and words written in C stay.
+
 % word: save-namespace
 \entry{save-namespace}{name file -{}-}\index{save-namespace@\code{save-namespace}}%
 Writes a namespace to a file as source. It is an error if something in it cannot be written that way.

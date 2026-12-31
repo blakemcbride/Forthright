@@ -236,6 +236,20 @@ static int p_erase(VM *vm)              /* name erase-namespace */
     return 0;
 }
 
+/* Back to how things were at the start, but for words written in C. */
+static int p_erase_all(VM *vm)
+{
+    uint32_t ns;
+    if (vm_space_busy(vm, "erase-all"))
+        return -1;
+    vm_drop(vm, vm_depth(vm));
+    vm->ns = NS_MAIN;
+    for (ns = NS_MAIN; ns < vm->nspaces; ns++)
+        vm_space_unname(vm, ns);
+    vm_space_sweep(vm);
+    return 0;
+}
+
 /* ---- listing --------------------------------------------------------------------- */
 
 static int is_named(const VM *vm, size_t i)
@@ -631,5 +645,6 @@ static int p_save(VM *vm)               /* name file save-namespace */
 
 const Prim vm_space_prims[] = {
     { "namespace-list", p_list }, { "erase-namespace", p_erase },
+    { "erase-all", p_erase_all },
     { "save-namespace", p_save }, { NULL, NULL }
 };

@@ -339,6 +339,12 @@ namespace g : f 1 ; "g" erase-namespace\n: h 2 ; g:h . f => -:2: unknown word f
 5 erase-namespace => -:1: expected string but found integer
 : e "main" erase-namespace ; immediate : f e ; => -:1: erase-namespace cannot be used while a word is being compiled in e while compiling -:1
 namespace g : f 1 ; public namespace main "g" erase-namespace "g" erase-namespace => -:1: unknown namespace g
+namespace g : f 1 ; public 5 var x namespace main : k g:f ; 1 2 3 erase-all\n.s namespace-list len .\nk => <0> 2 -:3: unknown word k
+namespace g : f 1 ; 7 erase-all\n: h 2 ; main:h . namespace-list 1 at 0 at . => 2 "main"
+: f erase-all 5 . ; f\nf => 5 -:2: unknown word f
+: e erase-all ; immediate : f e ; => -:1: erase-all cannot be used while a word is being compiled in e while compiling -:1
+namespace g : f 1 ; public namespace main : k g:f ; "@T/i" save-all erase-all "@T/i" load-all\nk . => 1
+[ ] var a [ a ] a push nil a 0 put erase-all erase-all\n3 . => 3
 # namespaces: saving as text
 namespace g : sq { n -- n } \\ Square.\n n n * ;\n: area sq 3 * ; public \\ Rough.\n7 var n public namespace main "g" "@T/g" save-namespace "g" erase-namespace "@T/g" include\n5 g:area . g:n . help g:area => 75 7 g:area Rough.
 namespace g : f 1 ;\n: f2 f ; public : f 2 ; : f3 f ; public namespace main "g" "@T/g" save-namespace "g" erase-namespace "@T/g" include\ng:f2 . g:f3 . => 1 2

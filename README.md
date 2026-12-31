@@ -26,7 +26,7 @@ what makes Forth hard to use:
 - **Automatic memory.** Strings and arrays are freed when nothing uses them.
 - **Namespaces.** Words are private unless marked `public`.
 - **Saved work.** Save a namespace as source text, or everything as one binary
-  file.
+  file. Erase one namespace, or clear the whole system.
 - **Built-in help.** A comment that starts with `\\` stays with its word, and
   `help name` shows it.
 

@@ -444,6 +444,7 @@ stay with a word or global.
 - Erasing takes the names away and frees what nothing can reach. Words, values,
   the stacks and running words count as uses. Numbers of freed words are not
   used again.
+- `erase-all` erases every namespace, empties the stack and returns to `main`.
 - The binary file has compiled code, with words given by name or place and
   numbers lowest byte first. It keeps shared arrays and circles. Loading checks all
   code that the interpreter would trust, then changes everything at once.
