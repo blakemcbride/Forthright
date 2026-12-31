@@ -1,0 +1,113 @@
+\chapter{Files, input and scripts}
+
+\section{Reading and writing files}
+
+A file is read or written in one step, as a string:\index{files}
+
+\begin{source}
+"Milk\nBread\n" "shopping.txt" write-file
+"Tea\n" "shopping.txt" append-file
+
+"shopping.txt" read-file print
+\ => Milk
+\ => Bread
+\ => Tea
+\end{source}
+
+\code{write-file} replaces a file that is already there. In all these words the file name
+comes last.
+
+\code{lines} splits a text into its lines. This numbers them:
+
+\begin{source}
+: number-lines { name | list -- }
+    name read-file lines -> list
+    0 list len for i
+        i 1 + str 3 pad-left print "  " print
+        list i at print cr
+    next ;
+
+"one\ntwo\n" "x.txt" write-file
+"x.txt" number-lines
+\ =>   1  one
+\ =>   2  two
+\end{source}
+
+If a file cannot be opened, the message says why. Use \code{file-exists?} to look first, or
+\code{catch} to deal with it:
+
+\begin{source}
+"no-such-file" file-exists? .           \ => 0
+"no-such-file" ' read-file catch print drop cr
+\ => cannot open no-such-file: No such file or directory
+\end{source}
+
+\code{delete-file} removes a file.
+
+\section{Reading from the keyboard}
+
+\code{read-line}\index{read-line@\code{read-line}} waits for a line of input and leaves it as a string, without the line
+end. At the end of the input it leaves \code{nil}. This program adds up the numbers it is
+given:
+
+\begin{display}
+: add-up { | total line -- total }
+    0 -> total
+    begin
+        read-line -> line
+        line nil <>
+    while
+        total line num + -> total
+    repeat
+    total ;
+
+add-up . cr
+\end{display}
+
+The same loop works for input that comes from another program or a file.
+
+\section{Scripts and their arguments}
+
+What follows the file name on the command line is available to the program as an
+array of strings called \code{args}\index{args@\code{args}}:
+
+\begin{display}
+$ forthright copy.fr old.txt new.txt
+\end{display}
+
+\begin{display}
+\ copy.fr
+args len 2 = "usage: copy.fr from to" assert
+args 0 at read-file  args 1 at write-file
+\end{display}
+
+A program ends when its file does. To end it sooner, use \code{bye}, or \code{halt} with an exit
+status for the system: \code{1 halt}.
+
+\section{Programs in several files}
+
+\code{include}\index{include@\code{include}} runs another source file as if it were part of this one:
+
+\begin{display}
+"shapes.fr" include
+
+3 4 rectangle-area .
+\end{display}
+
+\begin{note}
+Put \code{include} on a line of its own. A whole line is compiled before any of it runs,
+so words from the other file can be used from the next line on, but not on the
+same line.
+\end{note}
+
+File names are relative to the directory where the program was started.
+
+In a large program, each file will usually have its own namespace, which is the
+subject of the next chapter.
+
+\begin{exercises}
+\item Write a script that prints the number of lines, words and bytes in the
+  file it is given.
+\item Write a script that prints the lines of a file that contain a given
+  text, each with its line number.
+\end{exercises}

@@ -1,0 +1,31 @@
+\ account.fr - a small module: bank accounts
+
+namespace account
+
+[ ] var accounts                \ private; each element is [ name balance ]
+
+: find-account { name -- acct }
+    0 accounts len for i
+        accounts i at 0 at name = if accounts i at exit then
+    next
+    "no account for " name & throw ;
+
+: change { acct amount -- }  acct 1 at amount +  acct 1 put ;
+
+: open { name -- }  [ name 0 ] accounts push ; public
+
+: balance { name -- n }  name find-account 1 at ; public
+
+: deposit { name amount -- }
+    amount 0 > "the amount must be positive" assert
+    name find-account amount change ; public
+
+: withdraw { name amount -- }
+    amount 0 > "the amount must be positive" assert
+    name balance amount >= "not enough money" assert
+    name find-account amount negate change ; public
+
+: transfer { from to amount -- }
+    to find-account drop        \ fail before any money moves
+    from amount withdraw
+    to amount deposit ; public

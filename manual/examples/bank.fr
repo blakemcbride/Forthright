@@ -1,0 +1,21 @@
+\ bank.fr - uses the account module
+
+"account.fr" include
+
+: show { name -- }  name print ": " print  name account:balance print cr ;
+
+\ Try a transfer, and say why if it is refused.
+: attempt { from to amount | err -- }
+    from to amount ' account:transfer catch -> err
+    err if "refused: " print err print cr then ;
+
+"Ann" account:open
+"Bob" account:open
+"Ann" 100 account:deposit
+
+"Ann" "Bob" 30 attempt
+"Ann" "Bob" 500 attempt
+"Ann" "Cy" 10 attempt
+
+"Ann" show
+"Bob" show

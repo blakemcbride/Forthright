@@ -1,0 +1,173 @@
+\chapter{Strings}
+\label{ch:strings}
+
+\section{Text as a value}
+
+A string\index{string} is written between double quotes. It is a single value on the stack,
+however long it is:
+
+\begin{source}
+"Hello, world" .s clear \ => <1> "Hello, world"
+\end{source}
+
+There are two ways to print one. \code{print} writes just the text. The word \code{.} shows the
+string the way you would write it in a program, with quotes and a space after it:
+
+\begin{source}
+"tea" print "pot" print cr      \ => teapot
+"tea" . "pot" . cr              \ => "tea" "pot"
+\end{source}
+
+Use \code{print} for output, and \code{.} to see exactly what you have.
+
+Some characters need a backslash:\index{escape sequences}
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\code{\textbackslash{}n} & new line \\
+\code{\textbackslash{}t} & tab \\
+\code{\textbackslash{}\textquotedbl{}} & double quote \\
+\code{\textbackslash{}\textbackslash{}} & backslash \\
+\code{\textbackslash{}x41} & the byte with this value in base 16; here, the letter A \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A string must end on the line where it started.
+
+\section{Putting strings together}
+
+\code{\&} joins two strings into a new one:\index{&@\code{\&}}
+
+\begin{source}
+: full-name { first last -- name }  first " " & last & ;
+
+"Ada" "Lovelace" full-name print cr     \ => Ada Lovelace
+\end{source}
+
+It joins only strings. To include a number, turn it into text first with \code{str}:
+
+\begin{source}
+: report { item count -- }
+    item ": " & count str & print cr ;
+
+"apples" 12 report      \ => apples: 12
+\end{source}
+
+\code{str} accepts a value of any type. \code{num}\index{num@\code{num}} goes the other way, and leaves \code{nil} if the text
+is not a number:
+
+\begin{source}
+"42" num 1 + .          \ => 43
+"4.5" num .             \ => 4.5
+"forty" num .           \ => nil
+\end{source}
+
+\section{Taking strings apart}
+
+\code{len} gives the length, and \code{slice} copies a part. Positions start at 0, and the
+end position is not included:
+
+\begin{source}
+"programming" len .             \ => 11
+"programming" 0 7 slice .       \ => "program"
+"programming" 3 7 slice .       \ => "gram"
+\end{source}
+
+\code{find} gives the position of one string in another, or \code{nil} if it is not there:
+
+\begin{source}
+: before { text mark | at -- text }
+    text mark find -> at
+    at nil = if text else text 0 at slice then ;
+
+"key=value" "=" before .        \ => "key"
+"no mark" "=" before .          \ => "no mark"
+\end{source}
+
+\code{split} cuts a string at every occurrence of a separator, giving an array. \code{join} does
+the opposite:
+
+\begin{source}
+"red,green,blue" "," split .            \ => [ "red" "green" "blue" ]
+[ "red" "green" ] " and " join print cr \ => red and green
+\end{source}
+
+\section{Changing strings}
+
+A string is never altered. Words that seem to change one make a new one:
+
+\begin{source}
+"  spaces  " trim .             \ => "spaces"
+"Loud" upper .                  \ => "LOUD"
+"Quiet" lower .                 \ => "quiet"
+"a-b-c" "-" "+" replace .       \ => "a+b+c"
+\end{source}
+
+\code{upper} and \code{lower} affect only the letters A to Z.
+
+To test the start or end of a string, use \code{starts?} and \code{ends?}:
+
+\begin{source}
+"notes.txt" ".txt" ends? .      \ => -1
+\end{source}
+
+\section{Lining things up}
+
+\code{pad-left} and \code{pad-right} add spaces to reach a given width, and \code{fixed} controls the
+decimals. Together they make tables:
+
+\begin{source}
+: line { name price -- }
+    name 10 pad-right print
+    price 2 fixed 8 pad-left print cr ;
+
+"coffee" 3.5 line
+"sandwich" 12.25 line
+\ => coffee        3.50
+\ => sandwich     12.25
+\end{source}
+
+\section{Bytes and characters}
+
+A string is a series of bytes, and \code{len}, \code{at}, \code{find} and \code{slice} count bytes.
+Text beyond plain English uses more than one byte for some characters. The
+usual encoding is UTF-8\index{UTF-8}. \code{chars} splits text into its characters, however many
+bytes each takes:
+
+\begin{source}
+"caf\xc3\xa9" len .             \ => 5
+"caf\xc3\xa9" chars len .       \ => 4
+\end{source}
+
+\code{at} gives a single byte as an integer, and \code{chr} makes a one-byte string from one:
+
+\begin{source}
+"ABC" 0 at .                    \ => 65
+66 chr print cr                 \ => B
+\end{source}
+
+\section{Building long strings}
+
+\code{s \textquotedbl{}x\textquotedbl{} \& -> s} copies the whole of \code{s} each time. For a few pieces that does not
+matter, but for thousands it is slow. Collect the pieces in an array and join
+them once at the end:
+
+\begin{source}
+: stars { n | parts -- s }
+    [ ] -> parts
+    0 n for i  "*" parts push  next
+    parts "" join ;
+
+20 stars print cr       \ => ********************
+\end{source}
+
+\begin{exercises}
+\item Define \code{repeated}, with stack effect \code{s n -{}- s}, so that \code{\textquotedbl{}ab\textquotedbl{} 3 repeated} leaves
+  \code{\textquotedbl{}ababab\textquotedbl{}}.
+\item Define \code{initials}, so that \code{\textquotedbl{}Grace Brewster Hopper\textquotedbl{} initials} leaves \code{\textquotedbl{}GBH\textquotedbl{}}.
+\item Define \code{backwards}, which reverses the characters of a string.
+\item Define \code{palindrome?}, which ignores spaces and case. Test it on
+  \code{\textquotedbl{}Never odd or even\textquotedbl{}}.
+\end{exercises}

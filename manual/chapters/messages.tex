@@ -1,0 +1,78 @@
+\chapter{Error messages}
+\label{ch:messages}
+
+This chapter lists the messages you are most likely to meet, and what usually causes them. A few that explain themselves are left out.\index{errors!messages} In the list, \emph{name} and so on stand for
+whatever the message is about.
+
+\newcommand{\var}[1]{{\normalfont\itshape #1}}
+\newcommand{\msg}[1]{\item[\normalfont\code{#1}]}
+
+\section{While compiling}
+
+\begin{description}[style=nextline,leftmargin=1.5em]
+\msg{unknown word \var{name}} A misspelling, a missing space, or a word that is defined later or in another namespace. For a word defined
+later, use \code{defer}.
+\msg{unknown namespace \var{name}} No \code{namespace} line has named it yet. Perhaps a file was not included.
+\msg{\var{space:name} is private} The word needs \code{public} after its definition.
+\msg{\var{name} is not a local or a global} The name after \code{->} cannot be stored in. Perhaps it was not declared after the \code{|}.
+\msg{\var{space:name} can only be changed inside its namespace} Use a word that the namespace provides for it.
+\msg{\var{name} cannot be used as a name} It is a syntax word or a number.
+\msg{\var{name}: a name cannot contain a colon} See Section~\ref{sec:names}.
+\msg{a name cannot be empty, too long, start with a quote or contain a space} See Section~\ref{sec:names}.
+\msg{\var{name} is declared twice} Two parameters or locals have the same name.
+\msg{\var{word} has nothing to match} For example, a \code{then} without an \code{if}.
+\msg{\var{word} does not match the open \var{word}} Structures overlap: for example, a \code{next} before the \code{then} of an \code{if} inside the loop.
+\msg{unfinished \var{word}} The definition ended inside a structure. Usually a \code{then}, \code{next} or \code{]} is missing.
+\msg{the file ends inside an unfinished definition, control structure or comment} Often a missing \code{;} or \code{)}.
+\msg{: inside a definition} Usually the \code{;} of the definition before is missing. There are similar messages for \code{var}, \code{defer}, \code{public}, \code{immediate} and
+\code{namespace}.
+\msg{; outside a definition} There is a \code{;} too many, or the colon is missing.
+\msg{\{ must come directly after the name of a new word} The declaration has to come first in a definition.
+\msg{immediate needs a definition before it} Also for \code{public}. It must follow the definition, before any \code{namespace}.
+\msg{string has no closing quote} A string must end on its own line.
+\msg{put a space after a string} The closing quote was followed directly by something else.
+\msg{unknown escape \textbackslash{}\var{c} in a string} To put a backslash in a string, write two.
+\msg{integer \var{n} is too large} It does not fit in 64 bits. Write it as a float.
+\msg{\var{name} holds the built-in words and cannot be entered} Nothing can be added to \code{forthright}.
+\end{description}
+
+\section{While running}
+
+\begin{description}[style=nextline,leftmargin=1.5em]
+\msg{cannot use \var{word} on \var{type} and \var{type}} The values have the wrong types. A \code{nil} here often means that a local was
+not given a value, or that \code{find} or \code{num} found nothing.
+\msg{expected \var{type} but found \var{type}} The same.
+\msg{stack underflow} A word needed more values than there were.
+\msg{\var{name} needs \var{n} parameter(s) but the stack has \var{m}} The caller did not supply enough.
+\msg{\var{name} declares \var{n} result(s) but left \var{m}} Check each path through the word, including each \code{exit}.
+\msg{\var{name} took \var{n} more values than its parameters} The body used values that belong to its caller. Perhaps there is a \code{drop} too many.
+\msg{stack overflow} Usually a loop that leaves a value each time round.
+\msg{calls nested too deeply} Usually a word that calls itself without end. Also files that include each other.
+\msg{division by zero} Only for integers.
+\msg{integer overflow in \var{word}} The result does not fit in 64 bits. Use floats if an approximate answer will do.
+\msg{index \var{i} is outside 0 to \var{n}} The last position is one less than the length.
+\msg{slice \var{a} to \var{b} is outside 0 to \var{n}} Also when the end is before the start.
+\msg{pop from an empty array} Check \code{len} first.
+\msg{the start of the array is no longer on the stack} Something between \code{[} and \code{]} took values from before the \code{[}.
+\msg{loop counter was changed to \var{type}} Something that is not an integer was stored in the counter of a \code{for}.
+\msg{cannot execute \var{type}} \code{execute} or \code{catch} needs a word. Perhaps the \code{\textquotesingle{}} was forgotten.
+\msg{\var{name} is deferred and has not been set} Store a word in it with \code{->}.
+\msg{\var{name} is deferred and cannot be set to \var{type}} Only a word can be stored there. Perhaps the \code{\textquotesingle{}} was forgotten.
+\msg{sort cannot order \var{type}; use sort-by} \code{sort} handles only numbers and strings.
+\msg{cannot open \var{file}: \var{reason}} The reason comes from the operating system.
+\msg{uncaught \var{type} \var{value}} Something other than a string was thrown, and not caught.
+\msg{nothing is being compiled} Code made by \code{postpone} ran in an ordinary word. The word should probably be \code{immediate}.
+\msg{parse-name found nothing more on the line} The name has to be on the same line.
+\msg{the text given to evaluate is unfinished} It has to contain whole definitions and structures.
+\msg{not enough memory, or the string or array is too long} See Section~\ref{sec:limits}.
+\end{description}
+
+\section{Saving, loading and erasing}
+
+\begin{description}[style=nextline,leftmargin=1.5em]
+\msg{cannot save \var{name} as text: \var{reason}} The namespace holds something that has no form as source. Change that value, or use \code{save-all}.
+\msg{\var{file} was not made by save-all, or it is damaged} Nothing was changed. A file made by \code{save-namespace} is loaded with \code{include}.
+\msg{\var{file} was made by a different version of Forthright} Load it with the version that made it, and save the namespaces as text.
+\msg{\var{file} needs the word \var{name}, which this program does not have} The word was written in C, and belongs to the program that saved the file.
+\msg{\var{word} cannot be used while a word is being compiled} An immediate word tried to save, load or erase.
+\end{description}

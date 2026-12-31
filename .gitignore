@@ -1,0 +1,8 @@
+# build output
+/build/
+/build-*/
+/forthright
+/libforthright.a
+/manual/build/
+
+/.blake/

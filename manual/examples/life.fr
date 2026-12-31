@@ -1,0 +1,44 @@
+\ life.fr - Conway's Game of Life on a grid whose edges join up
+
+6 var size
+
+: row { text -- list }
+    [ 0 text len for i  text i i 1 + slice "#" = if 1 else 0 then  next ] ;
+
+: cell { grid r c -- n }
+    grid  r size + size mod at  c size + size mod at ;
+
+: neighbors { grid r c | n -- n }
+    0 -> n
+    -1 2 for dr  -1 2 for dc
+        dr 0 = dc 0 = and 0= if
+            grid r dr + c dc + cell  n + -> n
+        then
+    next next
+    n ;
+
+: rule { alive n -- alive }
+    n 3 =  n 2 = alive 1 = and  or  if 1 else 0 then ;
+
+: step { grid -- grid }
+    [ 0 size for r
+        [ 0 size for c
+            grid r c cell  grid r c neighbors  rule
+        next ]
+    next ] ;
+
+: show { grid -- }
+    grid len 0 swap for r
+        0 size for c  grid r c cell if "#" else "." then print  next cr
+    next cr ;
+
+[ ".#...."
+  "..#..."
+  "###..."
+  "......"
+  "......"
+  "......" ] ' row map var world
+
+world show
+world step step step step -> world
+world show

@@ -1,0 +1,197 @@
+\chapter{Defining words}
+\label{ch:defining}
+
+\section{A first definition}
+
+A new word is defined from existing ones.\index{definition} The definition starts with a
+colon and the new name, and ends with a semicolon:
+
+\begin{source}
+: square { n -- result }  n n * ;
+
+5 square .              \ => 25
+3 square square .       \ => 81
+\end{source}
+
+The part in braces says that \code{square} takes one value, which will be called \code{n}, and
+leaves one result. After it comes the \term{body}, which says what to do.
+
+Once defined, \code{square} is used just like the words that were there from the start.
+Programming in Forthright means adding words until the problem can be stated in
+a line or two.
+
+\section{Parameters}
+
+The names before the dashes are \term{parameters}\index{parameters}. When the word runs, it
+takes that many values from the stack and gives them those names. The last name
+gets the top of the stack, so the names are in the order the values are written:
+
+\begin{source}
+: average { a b -- mean }  a b + 2.0 / ;
+
+3 4 average .           \ => 3.5
+\end{source}
+
+Inside the word, a name simply puts its value on the stack. You can use it as
+often as you like, in any order, and there is no need to keep track of
+positions.
+
+Both the colon and the braces are words, so they need spaces around them.
+
+\section{Results}
+
+The names after the dashes describe the results\index{results}. They cannot be used in the
+body; they are there for the reader. Their \emph{number} is a promise, and
+Forthright checks it each time the word returns:
+
+\begin{session}
+> : bad { a b -- c }  a b ;
+ ok
+> 1 2 bad
+prompt:1: bad declares 1 result(s) but left 2
+  in bad
+  called from prompt:2
+\end{session}
+
+(The first line gives the place where \code{bad} was defined, the last where it was
+used.) A forgotten \code{drop} or an extra value is one of the commonest mistakes in Forth, and
+usually shows up much later, far from its cause. Here it is reported at once, by
+name.
+
+A word with no results has nothing after the dashes:
+
+\begin{source}
+: show-sum { a b -- }  a b + . ;
+
+3 4 show-sum            \ => 7
+\end{source}
+
+You can also leave out the dashes. Then the number of results is not checked,
+which suits the rare word that leaves a different number each time.
+
+\section{Local variables}
+
+Names after a vertical bar are \term{local variables}\index{local variables}. They are not taken
+from the stack. They start out as \code{nil}, which means \q{no value}, and you give them
+values with an arrow:\index{->@\code{->}}
+
+\begin{source}
+: hypotenuse { a b | sum -- c }
+    a a *  b b *  +  -> sum
+    sum sqrt ;
+
+3 4 hypotenuse .        \ => 5.0
+\end{source}
+
+\code{-> sum} takes the top of the stack and stores it in \code{sum}. The same arrow can
+change a parameter:
+
+\begin{source}
+: clamp { n low high -- n }
+    n low max -> n
+    n high min -> n
+    n ;
+
+15 0 10 clamp .         \ => 10
+-3 0 10 clamp .         \ => 0
+\end{source}
+
+A local belongs to one call of its word. Nothing outside can see it, and if a
+word calls itself, each call has its own set.
+
+A local is not tied to a type. The same one can hold a number now and a string
+later.
+
+\section{A word that calls itself}
+
+A word may use its own name in its body:\index{recursion}
+
+\begin{source}
+: factorial { n -- result }
+    n 1 <= if
+        1
+    else
+        n  n 1 - factorial  *
+    then ;
+
+5 factorial .           \ => 120
+20 factorial .          \ => 2432902008176640000
+\end{source}
+
+\code{if} is explained in Chapter~\ref{ch:decisions}. Calls can be nested about 65,000 deep.
+
+\section{Working without names}
+
+The part in braces is optional. Without it, a word works directly on the stack:
+
+\begin{source}
+: double  2 * ;
+: twice-double  double double ;
+
+5 twice-double .        \ => 20
+\end{source}
+
+This is how all words are written in traditional Forth. It is pleasant for very
+short words like these. As soon as you find yourself reaching for \code{rot}, use names.
+
+\section{Changing a definition}
+
+You can define a word again at any time. New code uses the new definition, but
+words already compiled keep using the old one:\index{redefining}
+
+\begin{source}
+: price  100 ;
+: total  price 2 * ;
+: price  500 ;
+
+price .                 \ => 500
+total .                 \ => 200
+\end{source}
+
+This protects working code from later changes. If you do want the change to
+reach existing words, define those again too, or use \code{defer}
+(Section~\ref{sec:defer}).
+
+\section{Style}
+
+A definition may be spread over as many lines as you like. A common layout is
+the name and stack effect on the first line, and the body indented below it.
+
+Keep words short. When part of a word can be given a good name, make it a word
+of its own. It can then be tried at the prompt by itself, which is the best
+way there is to find mistakes early.
+
+\section{Comments that are kept}
+\label{sec:kept}
+
+An ordinary comment is gone once the source has been read. A comment that starts
+with \code{\textbackslash{}\textbackslash{}} stays with the word:\index{comments!kept}
+
+\begin{source}
+: circle-area { r -- a }        \\ The area of a circle of radius r.
+    r r * 3.14159 * ;
+
+20 var target                   \\ The temperature we want, in degrees.
+
+help circle-area
+\ => circle-area { r -- a }
+\ =>     The area of a circle of radius r.
+help target
+\ => target, a global variable
+\ =>     The temperature we want, in degrees.
+\end{source}
+
+Inside a definition, or on its first line as here, \code{\textbackslash{}\textbackslash{}} describes the word being defined. Anywhere else, it describes
+the word or global defined last, so it goes \emph{after} a global. Use as many lines as
+you like; each is added to the ones before.
+
+\code{help} shows the comment at the prompt. A program can get it with \code{doc}. The comment is also saved with the word
+(Section~\ref{sec:saving}).
+
+\begin{exercises}
+\item Define \code{cube}, which multiplies a number by itself twice.
+\item Define \code{celsius}, which converts a temperature from Fahrenheit:
+  subtract 32, then multiply by 5 and divide by 9. What does \code{100 celsius .} print?
+  And \code{100.0 celsius .}? Why?
+\item Define \code{min-max}, with the stack effect \code{a b -{}- low high}.
+\end{exercises}

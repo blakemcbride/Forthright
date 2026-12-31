@@ -1,0 +1,11 @@
+\ trace.fr - a program with a mistake in it
+
+: share { total people -- each }
+    total people / ;
+
+: report { total people -- }
+    "Each gets " print
+    total people share print cr ;
+
+100 4 report
+100 0 report

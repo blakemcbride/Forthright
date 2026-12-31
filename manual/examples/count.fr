@@ -1,0 +1,29 @@
+\ count.fr - the most common words in a file
+\ Usage: forthright count.fr file
+
+\ The words of a text, in lower case, without punctuation.
+: text-words { text -- list }
+    text lower
+    "." " " replace  "," " " replace  "\n" " " replace
+    " " split
+    ' len filter ;              \ drops empty strings: a length of 0 is false
+
+\ From a sorted list, an array of [ word count ].
+: tally { list | out last -- out }
+    [ ] -> out
+    0 list len for i
+        i 0 >  if list i at list i 1 - at =  else 0 then
+        if   out out len 1 - at -> last
+             last 1 at 1 +  last 1 put
+        else [ list i at 1 ] out push
+        then
+    next
+    out ;
+
+: more? { a b -- f }  a 1 at b 1 at > ;
+
+: show { entry -- }
+    entry 1 at str 4 pad-left print  " " print  entry 0 at print cr ;
+
+args 0 at read-file text-words sort tally ' more? sort-by
+0 5 slice ' show each

@@ -1,0 +1,12 @@
+: sieve { n | flags count -- count }
+    n 1 array -> flags
+    0 -> count
+    2 n for i
+        flags i at 1 = if
+            count 1 + -> count
+            i i *  begin dup n < while  0 over flags swap put  i +  repeat drop
+        then
+    next
+    count ;
+: go { | r -- r }  0 5 for k  2000000 sieve -> r  next r ;
+go . cr

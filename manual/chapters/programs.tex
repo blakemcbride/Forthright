@@ -1,0 +1,93 @@
+\chapter{Complete programs}
+\label{ch:programs}
+
+These programs are in the directory \code{manual/examples}. Each one is short enough to
+read in a few minutes, and shows how the pieces work together.
+
+\section{Adding up a file of sales}
+
+This reads a file in which each line has a region and an amount. It prints
+the total for each region, the largest first. Bad lines are reported, and do
+not stop it.
+
+\program{sales.fr}
+
+Given this file:
+
+\progoutput{sales.csv}
+
+it prints:
+
+\progoutput{sales.out}
+
+\noindent Points to notice:
+
+\begin{itemize}
+\item \code{add-line} only has to think about good lines. When something is wrong it raises an
+  error, and \code{add-all} decides what to do about it.
+\item Nothing is changed until the whole line has been checked, so a bad line leaves the
+  totals as they were.
+\item \code{region} returns the entry itself, not a copy. Changing it changes what is in \code{regions}
+  (Section~\ref{sec:sharing}).
+\end{itemize}
+
+\section{The most common words in a text}
+
+\program{count.fr}
+
+For a small file about a cat and a dog, it prints:
+
+\progoutput{count.out}
+
+\noindent Sorting first puts equal words next to each other. \code{tally} then needs only to
+compare each word with the one before it. The last line of the program is a
+chain in which each step hands its result to the next, which is where postfix
+notation is at its best.
+
+\section{A calculator}
+
+This evaluates arithmetic in the usual notation, with the usual rules: \code{*} and \code{/} go
+before \code{+} and \code{-}, and parentheses go before everything.
+
+\program{calc.fr}
+
+With some good lines and some bad ones as input:
+
+\progoutput{calc.out}
+
+\noindent Each part of the grammar is a word. An expression is made of terms, a term is made of
+factors, and a factor may be an expression in parentheses. That circle is why
+\code{expression} has to be deferred.
+
+\section{A module and its user}
+\label{sec:bank}
+
+The first file is a module. Everything in it is private except the five words that
+are its purpose:
+
+\program{account.fr}
+
+The second file uses it:
+
+\program{bank.fr}
+
+\progoutput{bank.out}
+
+\noindent \code{transfer} looks for the receiving account before it takes any money. If it did not, a
+wrong name would make the money vanish: the withdrawal would succeed, and then
+the deposit would fail.
+
+\section{The Game of Life}
+
+Cells live or die according to how many neighbors they have. The edges of the grid
+are joined, so a shape that leaves on one side returns on the other.
+
+\program{life.fr}
+
+It shows a glider, and the same glider four generations later, one place further
+down and to the right:
+
+\progoutput{life.out}
+
+\noindent \code{step} builds the new grid with nested brackets and loops: whatever the inner part
+leaves on the stack becomes a row, and the rows become the grid.

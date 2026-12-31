@@ -1,0 +1,46 @@
+\chapter{For Forth programmers}
+\label{app:standard}
+
+Forthright keeps the style of Forth, but does not run Forth programs. This appendix compares it with standard Forth.\index{Forth, differences from}
+
+\section*{What is different}\markright{What is different}
+
+\begin{longtable}{@{}p{0.45\textwidth}p{0.49\textwidth}@{}}
+\toprule
+Forth & Forthright \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Cells have no type. & Every value has a type, checked when it is used. \\
+\code{F+} \code{F*} \code{F.} and a separate stack for floats & \code{+} \code{*} \code{.} and one stack \\
+\code{( a b -{}- c )} is only a comment. & \code{\{ a b -{}- c \}} names the parameters, and the number of results is checked. \code{( )} is still a comment. \\
+\code{\{: a b | c -{}- d :\}} for locals & \code{\{ a b | c -{}- d \}} \\
+\code{TO x} & \code{-> x} \\
+\code{VARIABLE x} with \code{x @} and \code{x !} & \code{0 var x} with \code{x} and \code{-> x} \\
+\code{CONSTANT} & \code{: name  value ;} \\
+\code{DO} ... \code{LOOP} with \code{I} and \code{J} & \code{for name} ... \code{next}, with counters that you name. The order is start, then limit, and equal values mean no turns. \\
+\code{+LOOP}, \code{LEAVE}, \code{CASE} & No equivalent. Use \code{begin}, \code{exit} and nested \code{if}. \\
+\code{RECURSE} & The word's own name. A definition is visible to itself. \\
+\code{S\textquotedbl{} text\textquotedbl{}} and \code{TYPE}, with an address and a length & \code{\textquotedbl{}text\textquotedbl{}} is one value; \code{print}. (\code{type} names the type of a value.) \\
+\code{[} and \code{]} switch the compiler off and on. & \code{[} and \code{]} make an array. \\
+\code{CREATE}, \code{DOES>}, \code{ALLOT}, \code{,} & No raw memory. Use arrays. \\
+\code{INVERT}, and \code{0=} & \code{not}, and \code{0=} \\
+\code{IF} works only in definitions. & \code{if} and the loops work everywhere. \\
+\code{CATCH} leaves a number. & \code{catch} leaves \code{nil}, a message, or any value that was thrown. \\
+\code{WORDLIST} and the search order & Namespaces. There is no search order: names from elsewhere are written in full. \\
+\code{>R} \code{R>} & Not available. Use a local. \\
+Integers wrap round. & Overflow is an error. \\
+Names ignore case (usually). & Case matters. \\
+\end{longtable}
+
+\section*{What is the same}\markright{What is the same}
+
+\begin{itemize}
+\item \code{:} and \code{;}, postfix notation, and \code{dup} \code{drop} \code{swap} \code{over} \code{rot}
+\item \code{if else then}, and the loops that start with \code{begin}
+\item True is -1, and \code{and} \code{or} \code{xor} work on bits
+\item \code{\textquotesingle{}} and \code{execute}, \code{immediate}, \code{postpone}, \code{literal}, \code{parse-name} and \code{evaluate}
+\item Redefining a word does not affect code that is already compiled
+\item The way of working: short words, tried at the prompt as you go
+\end{itemize}

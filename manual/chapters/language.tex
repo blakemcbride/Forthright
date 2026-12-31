@@ -1,0 +1,197 @@
+\chapter{The language}
+\label{ch:language}
+
+This chapter gives the exact rules. For an introduction, see Part~I.
+
+\section{Source text}
+
+Source text is a series of \term{tokens} separated by white space: spaces, tabs, line
+breaks, vertical tabs, form feeds and carriage returns. A token is at most 255 bytes long,
+apart from string literals, which have no limit of their own.\index{tokens}
+
+The compiler deals with each token in this order:
+
+\begin{enumerate}
+\item A token that starts with \code{\textquotedbl{}} is a string literal.
+\item \code{\textbackslash{}\textbackslash{}} starts a comment that is kept (Section~\ref{sec:kept}). \code{\textbackslash{}} starts a comment that runs to the end of the line. \code{(} starts one that runs to the
+  next \code{)}, which may be on a later line. Comments do not nest.
+\item If the previous word needs a name after it (as \code{->} and \code{\textquotesingle{}} do), the token is that name.
+\item If the token is the name of a local, it is that local. The innermost and latest
+  declaration is used.
+\item If it is a syntax word (Chapter~\ref{ch:syntax}), its action is carried out.
+\item If it has the form of a number, it is a number.
+\item Otherwise it is looked up as a word, as described in Section~\ref{sec:lookup}.
+\end{enumerate}
+
+Case matters everywhere.
+
+\subsection{Numbers}
+
+An integer is an optional sign and decimal digits, or an optional sign, \code{0x} and
+hexadecimal digits. An integer literal that does not fit in 64 bits is an error.
+
+A float is an optional sign, digits with an optional decimal point, and an optional
+exponent: \code{1.5}, \code{.5}, \code{5.}, \code{1e6}, \code{-2.5e-3}. There must be a digit before the exponent.
+
+\subsection{Strings}
+
+A string literal runs from \code{\textquotedbl{}} to the next \code{\textquotedbl{}} that has no backslash before it. It must end on the line
+where it started, and white space must follow it. The escapes are \code{\textbackslash{}n}, \code{\textbackslash{}t}, \code{\textbackslash{}\textquotedbl{}}, \code{\textbackslash{}\textbackslash{}}, and \code{\textbackslash{}x} with
+exactly two hexadecimal digits. Any other escape is an error.
+
+A string may contain any bytes, including zero.
+
+\subsection{Names}
+\label{sec:names}
+
+A name\index{names} may contain any characters except white space, with these limits. It may not:
+
+\begin{itemize}
+\item start with \code{\textquotedbl{}}, or contain a colon;
+\item have the form of a number;
+\item be a syntax word, or one of \code{:} \code{|} \code{\}} \code{-{}-} \code{(} \code{\textbackslash{}} \code{\textbackslash{}\textbackslash{}}.
+\end{itemize}
+
+This applies to words, globals, locals and namespaces.
+
+\section{Lines and definitions}
+\label{sec:lines}
+
+Outside a definition, source is compiled one line at a time, and each line runs when its
+end is reached.\index{lines} If a control structure or array is still open, lines are gathered until it
+is closed, and then run together. A colon that starts a definition first runs whatever is waiting on its line.
+
+Some consequences:
+
+\begin{itemize}
+\item If any part of a line fails to compile, none of that line runs.
+\item A word defined by running something, such as \code{include}, can be used from the next line on.
+\item \code{namespace}, \code{public}, \code{immediate}, \code{var} and \code{defer} act during compilation, so what they do is in effect for
+  the rest of the same line.  The first \emph{value} of a global is stored when the line runs.
+\end{itemize}
+
+\section{Definitions}
+
+\begin{display}
+: name { parameters | locals -- results }  body ;
+\end{display}
+
+The declaration in braces may be left out. If it is present, it must come directly
+after the name; only comments may come between. Within it, \code{|} and the names after it may be left out, and so may \code{-{}-} and the
+names after it.
+
+When the word is called:
+
+\begin{enumerate}
+\item If the stack holds fewer values than there are parameters, there is an error, reported at the call.
+\item The parameters are taken from the stack. The last one gets the top.
+\item The other locals are set to \code{nil}.
+\item The body runs.
+\item If there was a \code{-{}-}, the depth of the stack is compared with what it was after step 2. The difference must be
+  exactly the number of results.
+\item The locals are discarded.
+\end{enumerate}
+
+The check in step 5 counts values. It does not look at their types, and the
+names of results mean nothing to the compiler. At most 255 results can be declared.
+
+A word is known by its new name within its own body, so it can call itself. If the
+definition contains an error, it is discarded, and any earlier word with that name is unaffected.
+
+\section{Finding names}
+\label{sec:lookup}
+
+\begin{itemize}
+\item A plain name is looked for in the current namespace, then in the namespace \code{forthright}, which holds the
+  built-in words.\index{namespace!lookup}
+\item \code{space:name} is looked for only in that namespace. If it is not the current one, the word must
+  be public. The words of \code{forthright} are always available.
+\end{itemize}
+
+Names are looked up once, during compilation. Later definitions do not affect code that
+has been compiled.
+
+A namespace exists from the first \code{namespace} line that names it. It lasts until it is erased. They do not nest. \code{namespace} lasts to
+the end of the file, and the start of the program is in \code{main}. Nothing can be added to \code{forthright}
+from source.
+
+\section{Values}
+
+\subsection{Types}
+
+\begin{description}[style=nextline]
+\item[integer] 64 bits, signed. Arithmetic that overflows is an error.
+\item[float] The C type \code{double}; on nearly all machines, IEEE 754 with 53 bits of precision. Division by zero gives infinity or
+  not-a-number, printed as \code{inf} and \code{nan}, not an error.
+\item[string] A series of bytes, which never changes once made.
+\item[array] A series of values, which can change and grow. A value of this type is a reference: copying the value does not copy
+  the array.
+\item[word] A reference to a word or global. It keeps referring to the same definition, even if the name is defined again.
+\item[nil] The single value \code{nil}.
+\end{description}
+
+\subsection{Truth}
+
+\code{0}, \code{0.0} and \code{nil} are false. Everything else is true.\index{true and false} Words that leave a flag leave -1 or 0.
+
+\subsection{Numbers of different types}
+
+When an arithmetic word or comparison gets an integer and a float, the integer is first converted to a float.
+An integer beyond $2^{53}$ may be rounded by this. Two integers are always compared exactly.
+
+\subsection{Equality and order}
+
+\code{=} and \code{<>} accept any two values:\index{comparison}
+
+\begin{itemize}
+\item numbers are equal if their values are, whatever their types;
+\item strings are equal if their bytes are;
+\item arrays are equal only if they are the same array;
+\item words are equal if they are the same definition;
+\item \code{nil} equals \code{nil};
+\item values of different types, other than numbers, are not equal.
+\end{itemize}
+
+\code{<}, \code{>}, \code{<=} and \code{>=} accept two numbers or two strings. Strings are compared by the values of their
+bytes. If one is the beginning of the other, the shorter one is less.
+
+\section{Memory}
+
+A string or array is freed as soon as nothing refers to it.\index{memory} There are no pauses to
+collect garbage.
+
+There is one exception. If an array contains itself, directly or through other arrays, it always has a reference, and is not
+freed until the program ends. To let such an array go, first replace the element that
+closes the circle, for example with \code{nil}.
+
+\section{Errors}
+
+An error stops whatever is running, back to the nearest \code{catch}.\index{errors} If there is none:
+
+\begin{itemize}
+\item the stack is cleared, and any unfinished definition is discarded;
+\item at the prompt, the message and trace are shown, and a new prompt follows;
+\item in a file, they are written to the standard error output, and the program ends with an exit status that is not zero.
+\end{itemize}
+
+The trace lists the calls in progress, the latest first. Built-in words are left out. If there are very many, only the first
+ten callers and the last three are shown.
+
+\section{Limits}
+\label{sec:limits}
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Values on the stack & about 65,000 \\
+Calls in progress & about 65,000 \\
+Locals of all calls in progress & 262,144 \\
+Length of a string & 268,435,456 bytes \\
+Length of an array & 268,435,456 elements \\
+Declared results & 255 \\
+Calls from C back into the language, nested & 100 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\code{include} and \code{evaluate} count toward the last of these. Going over any limit is an ordinary error.

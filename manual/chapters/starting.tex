@@ -1,0 +1,96 @@
+\chapter{Getting started}
+
+\section{Building}
+
+Forthright needs a C compiler and \code{make}, and nothing else. In the directory
+with the source, type:
+
+\begin{display}
+make
+\end{display}
+
+This builds two things: the program \code{forthright}, and \code{libforthright.a}, a library for
+use in C programs (Chapter~\ref{ch:c}). To check that everything works on your
+machine, type \code{make test}.
+
+\section{The prompt}
+
+Start the program with no arguments, and it waits for you:\index{prompt}
+
+\begin{session}
+> 2 3 + .
+5  ok
+> "Hello" print cr
+Hello
+ ok
+\end{session}
+
+Each line runs as soon as you press Enter, and \code{ok} tells you that it worked.
+To leave, type \code{bye}.
+
+If something is wrong, you get a message instead of \code{ok}:
+
+\begin{session}
+> 2 "three" +
+prompt:1: cannot use + on integer and string
+> 2 3 plus
+prompt:2: unknown word plus
+\end{session}
+
+The number after \code{prompt} counts the lines you have typed. An error clears the
+stack and abandons the line, but everything you have defined is still there.
+
+\section{Words}
+
+A Forthright program is a series of \term{words}\index{word} separated by spaces or
+line breaks. In \code{2 3 + .} there are four: \code{2}, \code{3}, \code{+} and \code{.}. They run from left to
+right, and that is nearly all the grammar there is.
+
+Because only spaces separate words, almost any characters can be part of a
+name. \code{sort-by}, \code{0=} and \code{file-exists?} are all single words. It also means that the
+spaces matter: \code{2 3+} is the number \code{2} followed by an unknown word \code{3+}.
+
+Upper and lower case letters are different.
+
+\section{Comments}
+
+There are two kinds of comment:\index{comments}
+
+\begin{source}
+\ This runs to the end of the line.
+2 3 + .   ( this ends here )   \ => 5
+\end{source}
+
+Both \code{\textbackslash{}} and \code{(} are words, so each needs a space after it. A third kind, which stays with the word
+it describes, is explained in Section~\ref{sec:kept}.
+
+\section{Programs in files}
+
+Put this in a file called \code{hello.fr}:
+
+\begin{source}
+\ hello.fr
+: greet { name -- }
+    "Hello, " print name print cr ;
+
+"world" greet           \ => Hello, world
+\end{source}
+
+and run it:
+
+\begin{display}
+./forthright hello.fr
+\end{display}
+
+You will write a definition like \code{greet} yourself in Chapter~\ref{ch:defining}. For
+now, note that a file holds just what you could have typed at the prompt.
+
+On Unix systems, a file can be made into a command of its own. Give it a first
+line that says where the program is, such as \code{\#!/usr/local/bin/forthright}, and
+make it executable. Forthright ignores such a line.
+
+\begin{exercises}
+\item Print your name with \code{print}. Then try \code{.} in place of \code{print}. What is
+  different?
+\item What happens if you type \code{.} when there is nothing to print?
+\end{exercises}

@@ -1,0 +1,34 @@
+#!/bin/sh
+# Each test in cases.txt is "source => expected output".  Error text counts as
+# output.  "\n" in the source is a line break.
+forthright=${1:-./forthright}
+dir=$(dirname "$0")
+pass=0 fail=0
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "${tmp:?}"' EXIT
+while IFS= read -r line; do
+    case $line in ''|'#'*) continue ;; esac
+    src=${line%% => *}
+    want=${line#* => }
+    src=$(printf '%s' "$src" | sed "s|@T|$tmp|g")
+    want=$(printf '%s' "$want" | sed "s|@T|$tmp|g")
+    got=$(printf '%b\n' "$(printf '%s' "$src" | sed 's/\\ /\\\\ /g')" |
+          timeout 5 "$forthright" - 2>&1 | tr -s '\n' ' ' | tr -s ' ' | sed 's/ *$//')
+    if [ "$got" = "$want" ]; then
+        pass=$((pass + 1))
+    else
+        fail=$((fail + 1))
+        printf 'FAIL: %s\n  want: %s\n  got:  %s\n' "$src" "$want" "$got"
+    fi
+done < "$dir/cases.txt"
+# Script arguments, standard input and exit status.
+printf 'args . read-line . read-line . read-line .\n3 halt\n' > "$tmp/script"
+got=$(printf 'one\ntwo' | "$forthright" "$tmp/script" x "y z"; echo $?)
+if [ "$got" = '[ "x" "y z" ] "one" "two" nil 3' ]; then
+    pass=$((pass + 1))
+else
+    fail=$((fail + 1))
+    echo "FAIL: script: $got"
+fi
+echo "$pass passed, $fail failed"
+[ "$fail" -eq 0 ]

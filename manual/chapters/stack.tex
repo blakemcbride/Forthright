@@ -1,0 +1,109 @@
+\chapter{The stack}
+
+\section{Values wait on the stack}
+
+Words pass values to each other through the \term{stack}\index{stack}. Think of a
+pile of plates: you add to the top, and you take from the top.
+
+A number puts itself on the stack. Most other words take what they need from the
+top and leave their result there. The word \code{.s} shows the whole stack without
+changing it, which makes it easy to watch:
+
+\begin{session}
+> 2 .s
+<1> 2  ok
+> 3 .s
+<2> 2 3  ok
+> + .s
+<1> 5  ok
+> .
+5  ok
+> .s
+<0>  ok
+\end{session}
+
+The number in angle brackets is how many values there are. The top of the stack
+is on the right.
+
+So \code{+} takes two values and leaves their sum. The word \code{.} takes one value and prints
+it.
+
+\section{Order of work}
+
+Since a word uses values that are already there, the operator comes after its
+operands. This is called \term{postfix} notation\index{postfix notation}. The usual
+way of writing arithmetic needs rules about which operator goes first, and
+parentheses to overrule them. Here the order in which you write is the order in
+which it happens:
+
+\begin{source}
+2 3 + 4 * .             \ (2 + 3) * 4    => 20
+\end{source}
+
+To read a line like this, follow the stack:
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+After & The stack holds \\
+\midrule
+\code{2} & 2 \\
+\code{3} & 2 3 \\
+\code{+} & 5 \\
+\code{4} & 5 4 \\
+\code{*} & 20 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here are some more:
+
+\begin{source}
+2 3 4 * + .             \ => 14
+10 3 - .                \ => 7
+1 2 + 3 4 + * .         \ => 21
+\end{source}
+
+For \code{-} and \code{/}, where the order of the operands matters, they are in the order you
+would normally write them: \code{10 3 -} is ten minus three.
+
+\section{Rearranging the stack}
+
+Five words do nothing but move things about:\index{stack!rearranging}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Word & Effect & \\
+\midrule
+\code{dup}  & \code{a -{}- a a} & copy the top value \\
+\code{drop} & \code{a -{}-} & throw the top value away \\
+\code{swap} & \code{a b -{}- b a} & exchange the top two \\
+\code{over} & \code{a b -{}- a b a} & copy the second value to the top \\
+\code{rot}  & \code{a b c -{}- b c a} & bring the third value to the top \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The middle column is a \term{stack effect}\index{stack effect}: what the word takes is
+before the dashes, and what it leaves is after them. The top of the stack is
+always on the right. Stack effects are used throughout this book.
+
+\begin{source}
+5 dup * .               \ => 25
+1 2 swap .s clear       \ => <2> 2 1
+1 2 over .s clear       \ => <3> 1 2 1
+1 2 3 rot .s clear      \ => <3> 2 3 1
+\end{source}
+
+\code{clear} empties the stack. It is handy at the prompt after an experiment.
+
+In traditional Forth these words are everywhere, and following them is much of the
+work of reading a program. In Forthright you will seldom need more than \code{dup} and
+\code{drop}, because values can have names. That is the next chapter.
+
+\begin{exercises}
+\item Write each of these in postfix form, and check it at the prompt:
+  $(7 - 2) \times 3$, \quad $7 - 2 \times 3$, \quad $(1 + 2) \times (3 + 4) - 5$.
+\item With \code{1 2 3} on the stack, which words reverse the order, to give \code{3 2 1}?
+\end{exercises}

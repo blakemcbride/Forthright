@@ -1,0 +1,121 @@
+\chapter{Using Forthright from C}
+\label{ch:c}
+
+Forthright can be built into a C program as its scripting or configuration
+language.\index{C interface} The interface is one header, \code{forthright.h}, and one library, \code{libforthright.a}. The library needs only the
+standard C library.
+
+\begin{display}
+cc -Isrc -o myprogram myprogram.c libforthright.a -lm
+\end{display}
+
+\section{An example}
+
+This program adds three words of its own, runs some source text, and calls a word from C.
+
+\program{host.c}
+
+It prints:
+
+\progoutput{host.out}
+
+\section{General rules}
+
+\begin{itemize}
+\item Everything belongs to a \code{VM}, which you create with \code{vm\_new} and free with \code{vm\_free}. There are no global variables. A
+  program can have several, which are completely separate. Each can be used by only one thread at a time.
+\item Functions that return \code{int} give 0 for success and -1 for failure, except where noted.
+\item Stack positions count from 1, which is the top.
+\end{itemize}
+
+\newcommand{\cfun}[1]{\par\addvspace{1.4ex}\needspace{3\baselineskip}\noindent{\code{\textbf{#1}}}\par\nobreak\vspace{0.3ex}\noindent\ignorespaces}
+
+\section{Creating and running}
+
+\cfun{VM *vm\_new(void);\\void vm\_free(VM *vm);}
+Create a VM with all the built-in words, and free it. A value obtained from a VM must not be used after it is freed.
+
+\cfun{int vm\_eval(VM *vm, const char *source);}
+Runs source text. A definition may be spread over several calls. When it fails, the stack is empty.
+
+\cfun{int vm\_load(VM *vm, const char *path);}
+Runs a source file, as \code{include} does.
+
+\cfun{int vm\_call(VM *vm, const char *name);}
+Runs one word. Push its arguments first; its results are on the stack afterward. The name may be \code{space:name}, and the rules of privacy
+apply. When it fails, the stack is empty.
+
+\cfun{int vm\_pending(const VM *vm);\\int vm\_finish(VM *vm);}
+\code{vm\_pending} returns true while a definition, structure or comment is unfinished, which is useful for a prompt. \code{vm\_finish} fails, and discards it, if
+one is. Call it after the last \code{vm\_eval} of a text.
+
+\cfun{const char *vm\_namespace(const VM *vm);}
+The name of the current namespace.
+
+\section{Errors}
+
+\cfun{const char *vm\_message(const VM *vm);}
+The message of the last error.
+
+\cfun{void vm\_report(const VM *vm, FILE *f);}
+Writes the message of the last error to a file, with its place and trace.
+
+\cfun{void vm\_set\_file(VM *vm, const char *name);}
+Sets the file name to use in messages about text given to \code{vm\_eval}, and starts again at line 1.
+
+\cfun{int vm\_error(VM *vm, const char *fmt, ...);}
+Raises an error. The arguments are like those of \code{printf}. It always returns -1, so that a word can end with \code{return vm\_error(...)}.
+
+\section{Words written in C}
+
+\cfun{typedef int (*VMFn)(VM *);\\int vm\_register(VM *vm, const char *name, VMFn fn);}
+Adds a word. With a plain name, it is visible everywhere, like a built-in word. With \code{space:name}, it is a public word of that namespace.
+
+The function takes its arguments from the stack and pushes its results. It returns 0, or -1 if it failed. It must return -1 after any function
+below fails, unless it deals with the failure itself.
+
+\cfun{void vm\_set\_data(VM *vm, void *data);\\void *vm\_get\_data(const VM *vm);}
+Keep one pointer for the program's own use. It is the way for a word to reach the program's data without global variables.
+
+A word written in C may itself use \code{vm\_call} and \code{vm\_eval}. If such a call fails, the word should normally return -1 at once, and the error
+continues on its way to the nearest \code{catch}, with a complete trace. In this situation the stack is not emptied, and what is on it is
+of no use.
+
+\section{The stack}
+
+\cfun{int vm\_depth(const VM *vm);}
+Returns the number of values on the stack.
+
+\cfun{int vm\_type(const VM *vm, int pos);}
+Returns the type of a value: \code{VM\_INT}, \code{VM\_FLOAT}, \code{VM\_NIL}, \code{VM\_WORD}, \code{VM\_STRING} or \code{VM\_ARRAY}. Returns -1 if the stack is not that deep.
+
+\cfun{int vm\_drop(VM *vm, int n);}
+Removes the top n values.
+
+\cfun{int vm\_get\_int(VM *vm, int pos, int64\_t *v);\\int vm\_get\_float(VM *vm, int pos, double *v);}
+Read a number without removing it. \code{vm\_get\_float} also accepts an integer.
+
+\cfun{const char *vm\_get\_string(VM *vm, int pos, size\_t *len);}
+Returns a string without removing it, or NULL on failure. The text is followed by a zero byte. It may also contain zero bytes, so use \code{len} if that matters; otherwise
+\code{len} may be NULL.
+
+The pointer is valid only while the string is on the stack. Drop it after you have finished with it, not before.
+
+\cfun{int vm\_push\_int(VM *vm, int64\_t v);\\int vm\_push\_float(VM *vm, double v);\\int vm\_push\_nil(VM *vm);\\int vm\_push\_string(VM *vm, const char *s, size\_t len);}
+Push a value. The string is copied.
+
+\section{Arrays}
+
+\cfun{int vm\_array\_len(VM *vm, int pos, size\_t *len);}
+Finds the length of an array.
+
+\cfun{int vm\_array\_get(VM *vm, int pos, size\_t index);}
+Pushes one element. Other positions on the stack are then one greater, until you drop it.
+
+\cfun{int vm\_make\_array(VM *vm, int n);}
+Replaces the top n values by an array of them.
+
+\section{Limits}
+
+If memory runs out while making a string or array, that is an ordinary error. If it runs out
+inside the compiler, or while creating a VM, the library ends the program.

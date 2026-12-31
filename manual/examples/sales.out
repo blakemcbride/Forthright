@@ -1,0 +1,5 @@
+line 5: the amount is not a number
+line 7: expected two fields
+east        200.25
+north       150.50
+south        99.50

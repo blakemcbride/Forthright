@@ -1,0 +1,75 @@
+\chapter{How it works}
+\label{ch:inside}
+
+You do not need this chapter to use Forthright. It is for the curious, and for
+anyone who wants to change it. The whole system is about 6,000 lines, and it is meant to be read.
+
+\section{The parts}
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+File & Contents \\
+\midrule
+\code{vm.h} & the types shared by all the parts \\
+\code{value.c} & values and memory \\
+\code{dict.c} & the dictionary and namespaces \\
+\code{space.c} & listing, erasing and saving namespaces \\
+\code{image.c} & the binary file \\
+\code{doc.c} & comments that are kept \\
+\code{compile.c} & from source text to instructions \\
+\code{run.c} & the interpreter, errors and traces \\
+\code{prims.c} & arithmetic, logic and output; creating a VM \\
+\code{data.c}, \code{text.c} & strings and arrays \\
+\code{files.c} & files, input, time and random numbers \\
+\code{api.c}, \code{forthright.h} & the C interface \\
+\code{lib.fr} & words written in Forthright \\
+\code{main.c} & the prompt and the script runner \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Values}
+
+Each value on the stack is a \term{cell}:\index{cells} a tag that gives the type, and either the value or a pointer. On common machines a cell
+is 16 bytes. Integers and floats are held in the cell itself, so arithmetic never allocates memory.
+
+Strings and arrays are separate objects, each with a count of the references to it. When the count reaches zero, the object is freed at once.
+Freeing nested arrays uses a list rather than recursion, so depth is no danger.
+
+\section{Three stacks}
+
+There is a stack for data, one for local variables, and one for calls in progress. On a call, the parameters
+are moved from the data stack to a new frame on the locals stack. A program can never reach the call stack, so it cannot damage it.
+
+\section{Compiled code}
+
+A definition is compiled in a single pass into an array of 32-bit numbers: instructions, each followed by its operands. A local variable is a slot
+number in the frame, so a name costs nothing when the program runs. A call holds the number of the word it calls. Namespaces and privacy are dealt with
+entirely at this stage.
+
+As it goes, the compiler joins common sequences into one instruction.\index{merged instructions} \code{a b +}, with two locals, would be three instructions; it becomes one that adds two
+locals. Likewise \code{i 1 + -> i} becomes one instruction, and so does a comparison followed by \code{if}. The compiler never joins instructions across a place that a jump leads to.
+
+A table with each word records which source line its code came from. It is used only for traces.
+
+\section{The interpreter}
+
+The interpreter is a loop around a C \code{switch}. Many Forth systems are faster because they generate machine code, or
+use extensions of a particular compiler. Forthright is Standard C throughout, so it runs wherever there is a C compiler.
+
+Safety costs little. For arithmetic, one test checks that both values are integers. Room on the stack is checked once on
+entry to a word and at each jump, rather than at each instruction.
+
+On the author's machine, five small benchmarks take between about 0.4 and 1.4 times as long as the same programs in Lua 5.4, which is also an interpreter written in portable C. To
+measure it on yours, type \code{make bench}; it needs Lua.
+
+\section{Errors}
+
+\code{catch} is an ordinary compiled word, three instructions long before its return. Its frame on the call stack is a marker. When something fails, the interpreter looks down the
+call stack for that marker, releases everything above it, and carries on from the end of \code{catch}. Words that do not use \code{catch} pay nothing for it.
+
+\section{Lines at the prompt}
+
+Text outside a definition is compiled into a word without a name, which is run once and thrown away. That is why loops and
+decisions work at the prompt just as they do in a definition.

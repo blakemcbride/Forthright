@@ -1,0 +1,369 @@
+# numbers
+1 2 + . => 3
+1 2.5 + . => 3.5
+2 3.0 * . => 6.0
+0.1 0.2 + . => 0.30000000000000004
+1e6 . 1e300 . -.5 . => 1000000.0 1e+300 -0.5
+0xff . -0x10 . => 255 -16
+7 2 / . -7 2 / . 7 2.0 / . => 3 -3 3.5
+7 3 mod . -7 3 mod . 7.5 2 mod . => 1 -1 1.5
+9223372036854775807 . -9223372036854775808 . => 9223372036854775807 -9223372036854775808
+5000000000 1 + . => 5000000001
+9223372036854775807 1 + => -:1: integer overflow in +
+-9223372036854775808 1 - => -:1: integer overflow in -
+4294967296 4294967296 * => -:1: integer overflow in *
+-9223372036854775808 -1 * => -:1: integer overflow in *
+-9223372036854775808 1 * . => -9223372036854775808
+3037000499 3037000499 * . => 9223372030926249001
+-9223372036854775808 -1 / => -:1: integer overflow in /
+-9223372036854775808 -1 mod . => 0
+-9223372036854775808 negate => -:1: integer overflow in negate
+99999999999999999999 => -:1: integer 99999999999999999999 is too large
+1 0 / => -:1: division by zero
+1 0.0 / . 0 0.0 / . => inf nan
+2 sqrt . 2 10 pow . -3 abs . 2.7 int . -2.5 floor . 2.5 round . => 1.4142135623730951 1024.0 3 2 -3 3
+1e30 int => -:1: in int: result does not fit in an integer
+# comparison and logic
+1 2 < . 2 1 < . 1 1.0 = . 1 2 <> . 3 3 >= . 3 2.5 <= . => -1 0 -1 -1 -1 0
+nil nil = . nil 1 = . ' dup ' dup = . => -1 0 -1
+nil 1 < => -:1: cannot use < on nil and integer
+6 3 and . 6 3 or . 6 3 xor . 0 not . => 2 7 5 -1
+# stack
+1 2 3 rot .s => <3> 2 3 1
+1 2 swap over .s => <3> 2 1 2
+1 dup drop drop .s => <0>
++ => -:1: stack underflow
+1 + => -:1: stack underflow
+drop => -:1: stack underflow
+# words, parameters, locals
+: hypot { a b | sum -- c } a a * b b * + -> sum sum sqrt ; 3 4.5 hypot . => 5.408326913195984
+: sq dup * ; 5 sq . 1.5 sq . => 25 2.25
+: f { a b } b a ; 1 2 f .s => <2> 2 1
+: f { | x } x . 5 -> x x . ; f => nil 5
+: f { a -- } a 1 + -> a a a * . ; 4 f => 25
+: f { a -- b } a a ; 1 f => -:1: f declares 1 result(s) but left 2 in f called from -:1
+: f { a -- } drop ; 1 2 f => -:1: f took 1 more values than its parameters in f called from -:1
+: f { a b } a ; 1 f => -:1: f needs 2 parameter(s) but the stack has 1
+: f { a a } ; => -:1: a is declared twice
+: f { if } ; => -:1: if cannot be used as a name
+: f { 12 } ; => -:1: 12 cannot be used as a name
+: f 1 -> y ; => -:1: y is not a local or a global
+: f 1 { a } ; => -:1: { must come directly after the name of a new word
+: fact { n -- r } n 1 <= if 1 else n n 1 - fact * then ; 20 fact . => 2432902008176640000
+: f 1 ; : g f ; : f 2 ; g . f . => 1 2
+: f\n  { a   ( first )\n    b -- c }\n  a b - ;\n10 3 f . => 7
+: deep deep ; deep => -:1: calls nested too deeply in deep called from deep (-:1) called from deep (-:1) called from deep (-:1) called from deep (-:1) called from deep (-:1) called from deep (-:1) called from deep (-:1) called from deep (-:1) called from deep (-:1) called from deep (-:1) ... 65522 more ... called from deep (-:1) called from deep (-:1) called from -:1
+' sq => -:1: unknown word sq
+: sq dup * ; 7 ' sq execute . 3 4 ' + execute . 9 ' sqrt execute . => 49 7 3.0
+5 execute => -:1: cannot execute integer
+' sqrt . => <word sqrt>
+# control flow
+1 if 10 else 20 then . 0 if 10 else 20 then . 0.0 if 1 else 2 then . => 10 20 2
+: f { n } begin n 0 > while n . n 1 - -> n repeat ; 3 f => 3 2 1
+: f { n } begin n . n 1 - -> n n 0 = until ; 3 f => 3 2 1
+: f { n } begin n 5 > if exit then n . n 1 + -> n again ; 3 f => 3 4 5
+0 4 for i i . next 5 5 for i i . next => 0 1 2 3
+0 2 for i 0 2 for j i 10 * j + . next next => 0 1 10 11
+: f 0 3 for i i . next 7 9 for k k . next ; f => 0 1 2 7 8
+: f 0 9 for i i 3 = if exit then i . next ; f => 0 1 2
+: f 0 9 for i i . i 3 + -> i next ; f => 0 4 8
+0 3 for i nil -> i next => -:1: loop counter was changed to nil
+0 1.5 for i next => -:1: cannot use for on integer and float
+0 3 for i\n i .\nnext\n99 . => 0 1 2 99
+0 begin dup . 1 + dup 3 = until drop => 0 1 2
+begin 1 again => -:1: stack overflow
+: f begin 1 1 again ; f => -:1: stack overflow in f called from -:1
+# a value under a test must not merge across a branch target
+: f { a c } a c if 1 else 2 then + ; 10 1 f . 10 0 f . => 11 12
+: f { a b } 5 a if b else b then - ; 1 2 f . => 3
+# errors in structure
+then => -:1: then has nothing to match
+: f if ; => -:1: unfinished if
+begin then => -:1: then does not match the open begin
+; => -:1: ; outside a definition
+: f : g => -:1: : inside a definition
+: f 1 => -:2: the file ends inside an unfinished definition, control structure or comment
+1 .\n2 .\nbogus => 1 2 -:3: unknown word bogus
+( a comment\nof two lines ) 5 . \ the rest . . => 5
+# strings
+"hello" . "hello" print => "hello" hello
+"" . "" len . "abc" len . => "" 0 3
+"a\\tb\\n\\"q\\" \\\\,\\x41\\x01" . => "a\tb\n\"q\" \\,A\x01"
+"ab" "cd" & . "ab" "" & . => "abcd" "ab"
+"1" 2 + => -:1: cannot use + on string and integer
+"1" 2 & => -:1: cannot use & on string and integer
+"a" "a" = . "a" "b" = . "a" "b" <> . "a" "ab" < . "b" "ab" > . "a" 1 = . => -1 0 -1 -1 -1 0
+"a" 1 < => -:1: cannot use < on string and integer
+"hello" 1 3 slice . "hello" 5 5 slice . => "el" ""
+"hello" 3 1 slice => -:1: slice 3 to 1 is outside 0 to 5
+"hello" 0 6 slice => -:1: slice 0 to 6 is outside 0 to 5
+"AB" 1 at . 67 chr . => 66 "C"
+"AB" 2 at => -:1: index 2 is outside 0 to 1
+"n=" 5 str & print 2.0 str print nil str print => n=52.0nil
+"12" num . "1.5" num . "x" num . "" num . "99999999999999999999" num . => 12 1.5 nil nil nil
+1 type print "" type print nil type print [ ] type print => integerstringnilarray
+"abc => -:1: string has no closing quote
+"abc"def => -:1: put a space after a string
+"\\q" => -:1: unknown escape \q in a string
+: "x" ; => -:1: expected a name, not a string
+"( not a comment" print => ( not a comment
+: f { s | t } s "!" & -> t t t & ; "hi" f . => "hi!hi!"
+: greet { name age } "Hello " name & ", " & age str & print ; "Ann" 41 greet => Hello Ann, 41
+"" if 1 else 2 then . => 1
+# arrays
+[ 1 2.5 "x" nil ] . [ ] . [ [ 1 ] [ ] ] . => [ 1 2.5 "x" nil ] [ ] [ [ 1 ] [ ] ]
+[ 0 5 for i i i * next ] . => [ 0 1 4 9 16 ]
+[ 1\n2\n] . => [ 1 2 ]
+[ 10 20 30 ] 1 at . => 20
+[ 10 ] 1 at => -:1: index 1 is outside 0 to 0
+[ 10 ] -1 at => -:1: index -1 is outside 0 to 0
+: f { | a } [ 1 2 ] -> a "x" a 0 put a . a len . ; f => [ "x" 2 ] 2
+1 [ 5 ] 1 put => -:1: index 1 is outside 0 to 0
+1 "abc" 0 put => -:1: cannot use put on string and integer
+: f { | a b } [ 1 ] -> a a -> b 2 b push a . a copy -> b 3 b push a . b . a b = . a a = . ; f => [ 1 2 ] [ 1 2 ] [ 1 2 3 ] 0 -1
+: f { | a } [ ] -> a 0 100 for i i a push next a len . a pop . a len . ; f => 100 99 99
+[ ] 0 at => -:1: index 0 is out of range: it is empty
+[ ] pop => -:1: pop from an empty array
+3 0 array . 2 "a" array . 0 1 array . => [ 0 0 0 ] [ "a" "a" ] [ ]
+-1 0 array => -:1: an array cannot have -1 elements
+9223372036854775807 0 array => -:1: an array cannot have 9223372036854775807 elements
+[ 1 2 3 4 ] 1 3 slice . [ 1 ] [ 2 3 ] & . => [ 2 3 ] [ 1 2 3 ]
+[ "a" "b" "c" ] ", " join . [ ] "," join . => "a, b, c" ""
+[ "a" 1 ] "," join => -:1: join found integer in the array
+[ 1 drop drop ] => -:1: the start of the array is no longer on the stack
+] => -:1: ] has nothing to match
+[ 1 if ] => -:1: ] does not match the open if
+: f { | a } [ 1 ] -> a a a push a . nil a 1 put ; f => [ 1 [...] ]
+: f { | a } nil -> a 0 200000 for i [ a ] -> a next a len . ; f => 1
+# globals
+0 var count count 1 + -> count count . => 1
+[ ] var list : add { x } x list push ; 1 add "b" add list . => [ 1 "b" ]
+5 var n : f n 1 + -> n ; f f n . "s" -> n n . => 7 "s"
+5 var n ' n execute . => 5
+5 var n : f { n } n . 9 -> n n . ; 1 f n . => 1 9 5
+: f 1 var x ; => -:1: var inside a definition
+var x => -:1: stack underflow
+1 -> dup => -:1: dup is not a local or a global
+# errors: traces
+: div { a b -- c }\n  a\n  b / ;\n: half\n  0\n  div ;\n\n5 half . => -:3: division by zero in div called from half (-:6) called from -:8
+: f { a }\n  a\n  1\n  + . ;\n"x" f => -:4: cannot use + on string and integer in f called from -:5
+1 .\n: f ' + execute ;\n1 f => 1 -:2: stack underflow in f called from -:3
+: f { a b } ;\n: g\n 1\n f\n ;\ng => -:4: f needs 2 parameter(s) but the stack has 1 in g called from -:6
+0 2 for i\n i .\n i 1 =\n if 1 0 / then\nnext => 0 1 -:4: division by zero
+# errors: throw and catch
+"broken" throw => -:1: broken
+: f "bad input" throw ; f => -:1: bad input in f called from -:1
+42 throw => -:1: uncaught integer 42
+[ 1 "a" ] throw => -:1: uncaught array [ 1 "a" ]
+1 nil throw . => 1
+throw => -:1: in throw: stack underflow
+: div { a b -- c } a b / ; 10 2 ' div catch .s => <2> 5 nil
+: div { a b -- c } a b / ; 10 0 ' div catch .s => <2> nil "division by zero"
+: f { a b } a b + throw ; 1 2 3 ' f catch .s => <2> 1 5
+: f drop drop "e" throw ; 7 8 ' f catch .s => <3> nil nil "e"
+: f 1 2 3 "e" throw ; 7 ' f catch .s => <2> 7 "e"
+"x" ' sqrt catch .s => <2> "x" "cannot use sqrt on string"
+1 ' + catch .s => <2> 1 "stack underflow"
+: f { a b -- } ; 1 ' f catch .s => <1> "f needs 2 parameter(s) but the stack has 1"
+5 catch . => "cannot execute integer"
+catch => -:1: catch needs 1 parameter(s) but the stack has 0
+: f [ 1 "k" ] throw ; ' f catch . => [ 1 "k" ]
+: a "deep" throw ; : b a ; : c { | x } "loc" -> x [ b ] ; ' c catch . "next" . => "deep" "next"
+: in "one" throw ; : mid ' in catch print "two" throw ; ' mid catch print => onetwo
+: in "one" throw ; : mid ' in catch throw "no" print ; ' mid catch print => one
+: in "one" throw ;\n: mid ' in catch\n throw ;\nmid => -:3: one in mid called from -:4
+: r r ; ' r catch . 5 . => "calls nested too deeply" 5
+: r begin 1 again ; ' r catch . .s => "stack overflow" <0>
+: f { i -- } i 2 mod if "odd" throw then ; : g { | n } 0 -> n 0 100000 for i i ' f catch if n 1 + -> n then next n . ; g => 50000
+: f 1 0 / ; : g { x | y } 9 -> y ' f catch drop x . y . ; "keep" g => "keep" 9
+: rec { n } n 0 = if "end" throw then n 1 - ' rec catch throw ; 20000 ' rec catch . => "end"
+' catch catch . => "catch needs 1 parameter(s) but the stack has 0"
+"abc" throw\n5 . => -:1: abc
+# defer
+defer odd? : even? { n -- f } n 0 = if -1 else n 1 - odd? then ; : o { n -- f } n 0 = if 0 else n 1 - even? then ; ' o -> odd? 10 even? . 7 even? . => -1 0
+defer x x => -:1: x is deferred and has not been set
+defer x 5 -> x => -:1: x is deferred and cannot be set to integer
+defer x : f x ; ' dup -> x 3 f .s clear : g 9 ; ' g -> x f . => <2> 3 3 9
+defer x ' x catch . => "x is deferred and has not been set"
+defer x : f ' g -> x ; => -:1: unknown word g
+: f defer x ; => -:1: defer inside a definition
+defer x ' x -> x ' x catch . => "calls nested too deeply"
+# immediate, postpone, literal
+: unless postpone 0= postpone if ; immediate 0 unless 5 . then => 5
+: unless 0 postpone literal postpone = postpone if ; immediate : f { n } n unless "zero" else "not" then print ; 0 f 1 f => zeronot
+: unless 0 postpone literal postpone = postpone if ; immediate 0 unless 5 . then => 5
+: endif postpone then ; immediate : f if 1 . endif 2 . ; 1 f 0 f => 1 2 2
+: times 0 postpone literal postpone swap postpone for ; immediate : f 3 times i i . next ; f => 0 1 2
+: k 6 7 * postpone literal ; immediate : f k ; f . => 42
+: k "s" postpone literal 2.5 postpone literal nil postpone literal ; immediate : f k ; f .s => <3> "s" 2.5 nil
+: say "compiling" print ; immediate : f say ; f f => compiling
+: say "hi" print ; immediate : say2 postpone say ; immediate : f say2 ; : g say ; => hihi
+: x+ postpone + ; immediate : f { a } a 1 x+ ; 4 f . => 5
+: lit literal ; => -:1: in literal: stack underflow
+: f postpone dup ; 1 f => -:1: nothing is being compiled in f called from -:1
+: f postpone then ; immediate\n1\nf => -:1: then has nothing to match in f while compiling -:3
+: f 1 0 / ; immediate\n\n: g f ; => -:1: division by zero in f while compiling -:3
+immediate => -:1: immediate needs a definition before it
+: sq postpone dup postpone * ; immediate 5 sq . ' sq . => 25 <word sq>
+: done postpone ; ; immediate : f 3 . done f => 3
+# parse-name and evaluate
+: ++ { | n } parse-name -> n n " 1 + -> " & n & evaluate ; immediate : f { x } ++ x ++ x x . ; 5 f => 7
+0 var g : ++ { | n } parse-name -> n n " 1 + -> " & n & evaluate ; immediate ++ g ++ g g . => 2
+: name parse-name postpone literal ; immediate name hello print => hello
+: name parse-name postpone literal ; immediate name => -:1: parse-name found nothing more on the line in name while compiling -:1
+"1 2 + ." evaluate ": sq dup * ;" evaluate "7 sq ." evaluate => 3 49
+": f" evaluate => -:1: the text given to evaluate is unfinished
+"( x" evaluate => -:1: the text given to evaluate is unfinished
+"1 bogus" ' evaluate catch . "5 ." evaluate => "unknown word bogus" 5
+: f "1 .\\n2 ." evaluate 3 . ; f => 1 2 3
+5 evaluate => -:1: expected string but found integer
+"5 0 /" var s : f s evaluate ; ' f catch . => "division by zero"
+"s evaluate" var s s evaluate => -:1: calls nested too deeply called from -:1 called from -:1 called from -:1 called from -:1 called from -:1 called from -:1 called from -:1 called from -:1 called from -:1 called from -:1 ... 36 more ... called from -:1 called from -:1 called from -:1
+: f immediate ; => -:1: immediate inside a definition
+# library: text
+"banana" "an" find . "banana" "x" find . "ab" "" find . "" "a" find . "aab" "ab" find . => 1 nil 0 nil 1
+[ 1 2.0 "x" ] 2 find . [ 1 "x" ] "x" find . [ ] 1 find . => 1 1 nil
+"hello" "he" starts? . "hello" "lo" ends? . "lo" "hello" ends? . "a" "" starts? . => -1 -1 0 -1
+"a,b,,c" "," split . "" "," split . "abc" "--" split . "a--b" "--" split . => [ "a" "b" "" "c" ] [ "" ] [ "abc" ] [ "a" "b" ]
+"a" "" split => -:1: split needs a separator that is not empty
+"a,b" 5 split => -:1: cannot use split on integer
+"aXbX" "X" "--" replace . "aaa" "aa" "b" replace . "abc" "c" "" replace . => "a--b--" "ba" "ab"
+"  a b\\n" trim . " " trim . "aZ1" upper . "aZ1" lower . => "a b" "" "AZ1" "az1"
+"ab" 4 pad-left . "ab" 4 pad-right . "abc" 2 pad-left . => " ab" "ab " "abc"
+3.14159 2 fixed . 2 1 fixed . 2.5 0 fixed . => "3.14" "2.0" "2"
+1 -1 fixed => -:1: fixed cannot use a size of -1
+"h\\xc3\\xa9\\xff" chars len . "" chars . "ab" chars . => 3 [ ] [ "a" "b" ]
+"a\\nb\\x0d\\nc\\n" lines . "" lines . "x" lines . => [ "a" "b" "c" ] [ ] [ "x" ]
+# library: arrays
+[ 3 1.5 2 ] sort . [ "b" "a" "B" ] sort . [ ] sort . [ 1 ] sort . => [ 1.5 2 3 ] [ "B" "a" "b" ] [ ] [ 1 ]
+[ 9007199254740993 9007199254740992 ] sort . => [ 9007199254740992 9007199254740993 ]
+[ 1 "a" ] sort => -:1: sort cannot order a mixture of strings and numbers
+[ nil ] sort => -:1: sort cannot order nil; use sort-by
+: f { | a } [ 2 1 ] -> a a sort . a . ; f => [ 1 2 ] [ 2 1 ]
+: ok? { a | bad } 0 -> bad 1 a len for i a i 1 - at a i at > if 1 -> bad then next bad ; 7 seed : f { | a } [ ] -> a 0 5000 for i 1000 random a push next a sort ok? . a ' < sort-by ok? . a ' < sort-by len . ; f => 0 0 5000
+: byl { a b -- f } a len b len < ; [ "ccc" "a" "bb" "b" ] ' byl sort-by . => [ "a" "b" "bb" "ccc" ]
+: sq dup * ; [ 1 2 3 ] ' sq map . [ 1 2 3 ] ' . each [ 1 2 3 ] sum . => [ 1 4 9 ] 1 2 3 6
+: odd 2 mod ; [ 1 2 3 ] ' odd filter . [ 5 9 2 ] 0 ' max reduce . => [ 1 3 ] 9
+2 5 range . 5 2 range . [ 1 2 3 ] reverse . 3 4 min . 3 4.5 max . => [ 2 3 4 ] [ ] [ 3 2 1 ] 3 4.5
+"abc" reverse => -:1: reverse needs an array
+0 100000 range len . => 100000
+: bad 1 "x" + ;\n[ 1 ]\n' bad map => -:1: cannot use + on integer and string in bad called from -:3
+1 "no" assert 0 "wrong" assert => -:1: wrong
+0 0= . 0.0 0= . nil 0= . "" 0= . 5 0= . => -1 -1 -1 0 0
+# library: random numbers and time
+1 seed 100 random 1 seed 100 random = . 1 random . time 1000000000 > . => -1 0 -1
+0 random => -:1: random needs a number above 0
+: f { | n x } 0 -> n 0 2000 for i 10 random -> x x 0 < x 9 > or if 1 -> n then next n . ; f => 0
+# library: files
+"one\\ntwo\\n" "@T/a" write-file "@T/a" read-file . "@T/a" file-exists? . "three" "@T/a" append-file "@T/a" read-file lines . => "one\ntwo\n" -1 [ "one" "two" "three" ]
+"x" "@T/b" write-file "@T/b" delete-file "@T/b" file-exists? . => 0
+"@T/none" read-file => -:1: cannot open @T/none: No such file or directory
+"@T/none" ' read-file catch . drop => "cannot open @T/none: No such file or directory"
+"x" "@T/no/b" write-file => -:1: cannot open @T/no/b: No such file or directory
+5 read-file => -:1: expected string but found integer
+"a\\x00b" read-file => -:1: a file name cannot contain a zero byte
+"a\\x00b" "@T/z" write-file "@T/z" read-file len . => 3
+": sq dup * ;\\n: bad\\n 1 0 / ;" "@T/l" write-file "@T/l" include\n5 sq . bad => 25 @T/l:3: division by zero in bad called from -:2
+"1\\nbogus" "@T/m" write-file "@T/m" include => @T/m:2: unknown word bogus
+"1\\nbogus" "@T/m" write-file "@T/m" ' include catch . clear 7 . => "unknown word bogus" 7
+": f" "@T/n" write-file "@T/n" include => @T/n:1: the file ends inside an unfinished definition, control structure or comment
+"\\"@T/s\\" include" "@T/s" write-file "@T/s" ' include catch . => "calls nested too deeply"
+"#!/usr/bin/env forthright\\n5 ." "@T/u" write-file "@T/u" include => 5
+read-line . => nil
+args . => [ ]
+# namespaces
+namespace g : sq { a -- b } a a * ; : area { r -- a } r sq 3 * ; public namespace main 5 g:area . => 75
+namespace g : sq dup * ; namespace main 5 g:sq => -:1: g:sq is private
+namespace g : sq dup * ; namespace main 5 sq => -:1: unknown word sq
+: f 1 ; namespace g f => -:1: unknown word f
+: f 1 ; public namespace g main:f . => 1
+: f 1 ; namespace g main:f => -:1: main:f is private
+nosuch:f => -:1: unknown namespace nosuch
+namespace g namespace main g:f => -:1: unknown word g:f
+: f 1 ; namespace g : f 2 ; f . g:f . namespace main f . main:f . => 2 2 1 1
+namespace g : a 1 ; public namespace main : b 5 ; namespace g : c a 1 + ; public namespace main g:c . => 2
+namespace g : min drop drop 99 ; 1 2 min . 1 2 forthright:min . namespace main 1 2 min . => 99 1 1
+namespace forthright => -:1: forthright holds the built-in words and cannot be entered
+: a:b 1 ; => -:1: a:b: a name cannot contain a colon
+: f { a:b } ; => -:1: a:b: a name cannot contain a colon
+namespace a:b => -:1: a:b: a name cannot contain a colon
+: f public ; => -:1: public inside a definition
+: f namespace g ; => -:1: namespace inside a definition
+1 if namespace g then => -:1: namespace inside an open if
+public => -:1: public needs a definition before it
+: f ; namespace g public => -:1: public needs a definition before it
+0 var x immediate => -:1: immediate needs a definition before it
+namespace g 5 var n public : up n 1 + -> n ; public namespace main g:n . g:up g:n . => 5 6
+namespace g 5 var n public namespace main 1 -> g:n => -:1: g:n can only be changed inside its namespace
+namespace g 5 var n namespace main g:n => -:1: g:n is private
+namespace g 5 var n 7 -> g:n n . => 7
+namespace g defer d public : run d ; public namespace main ' cr -> g:d : hi "hi" print ; ' hi -> g:d g:run => hi
+namespace g defer d namespace main ' cr -> g:d => -:1: g:d is private
+5 -> forthright:dup => -:1: forthright:dup is not a local or a global
+namespace g : fact { n -- r } n 1 <= if 1 else n n 1 - g:fact * then ; 5 fact . => 120
+namespace g : sq dup * ; : all { a } a ' sq map ; public namespace main [ 1 2 3 ] g:all . => [ 1 4 9 ]
+namespace g : f 1 0 / ;\n: h f ; public\nnamespace main\n: k g:h ;\nk => -:1: division by zero in g:f called from g:h (-:2) called from k (-:4) called from -:5
+namespace g : f { a } ; public namespace main g:f => -:1: g:f needs 1 parameter(s) but the stack has 0
+namespace g : f ; public ' f . namespace main ' g:f . => <word g:f> <word g:f>
+namespace g : hid 3 * ; : tri postpone hid ; immediate public namespace main : f g:tri ; 5 f . => 15
+namespace g : hid 3 * ; : tri "hid" evaluate ; immediate public namespace main : f 5 g:tri ; => -:1: unknown word hid in g:tri while compiling -:1
+"namespace g\\n: hid 1 ;\\n: pub hid ; public\\n" "@T/ns" write-file "@T/ns" include\n: mine 4 ; mine . g:pub . main:mine . => 4 1 4
+": helper 8 ;" "@T/plain" write-file namespace g "@T/plain" include\nhelper .\nnamespace main g:helper => 8 -:3: g:helper is private
+"namespace g\\nbogus" "@T/nsbad" write-file "@T/nsbad" ' include catch drop clear\n: mine 4 ; main:mine . => 4
+namespace a : f 1 ; public namespace b : f 2 ; public namespace main a:f . b:f . => 1 2
+namespace g args . "bye" print bye => [ ] bye
+# comments that are kept
+: sq { n -- n } \\ The square.\n n n * ;\nhelp sq => sq { n -- n } The square.
+: sq dup * ;\n\\ One.\n\\ Two.\n' sq doc . => "One.\nTwo."
+5 var x public \\ A number.\nhelp x\n' x doc . x . => x, a global variable A number. "A number." 5
+defer d \\ Later.\nhelp d => d, a deferred word Later.
+: f ;\n' f doc . help f help dup => nil f dup, a built-in word
+\\ Lost => -:1: \\ needs a definition before it
+namespace g : f { a ( x ) | b -- c } a ; public \\ Hi.\nnamespace main help g:f => g:f { a | b -- c } Hi.
+namespace g : f ; \\ Hi.\nnamespace main help g:f => -:2: g:f is private
+help nosuch => -:1: unknown word nosuch
+help if => -:1: if is part of the syntax; see the manual
+5 doc => -:1: cannot use doc on integer
+: f 1 ; \\ old\n: f 2 ;\n' f doc . => nil
+# namespaces: listing and erasing
+namespace-list 1 at dup 0 at . 1 at . => "main" 0
+: f 1 ; : g 2 ; : f 3 ; namespace-list 1 at 1 at . => 2
+[ ] var a namespace-list 1 at 2 at 0 500 range a push namespace-list 1 at 2 at < . => -1
+namespace g : f 1 ; public namespace main : k g:f ; "g" erase-namespace\nk . "g:f" ' evaluate catch . => 1 "unknown namespace g"
+namespace g : f 1 ; public namespace main ' g:f "g" erase-namespace dup . execute . => <word g:f> 1
+namespace g : f "g" erase-namespace 5 . ; public namespace main g:f namespace-list len . => 5 2
+: f 1 ; "main" erase-namespace\nf => -:2: unknown word f
+namespace g : f 1 ; "g" erase-namespace\n: h 2 ; g:h . f => -:2: unknown word f
+"forthright" erase-namespace => -:1: forthright holds the built-in words and cannot be erased
+"nosuch" erase-namespace => -:1: unknown namespace nosuch
+5 erase-namespace => -:1: expected string but found integer
+: e "main" erase-namespace ; immediate : f e ; => -:1: erase-namespace cannot be used while a word is being compiled in e while compiling -:1
+namespace g : f 1 ; public namespace main "g" erase-namespace "g" erase-namespace => -:1: unknown namespace g
+# namespaces: saving as text
+namespace g : sq { n -- n } \\ Square.\n n n * ;\n: area sq 3 * ; public \\ Rough.\n7 var n public namespace main "g" "@T/g" save-namespace "g" erase-namespace "@T/g" include\n5 g:area . g:n . help g:area => 75 7 g:area Rough.
+namespace g : f 1 ;\n: f2 f ; public : f 2 ; : f3 f ; public namespace main "g" "@T/g" save-namespace "g" erase-namespace "@T/g" include\ng:f2 . g:f3 . => 1 2
+namespace g defer d public : late 9 . ; ' late -> d namespace main "g" "@T/g" save-namespace "g" erase-namespace "@T/g" include\ng:d => 9
+namespace g [ 1 -2.5 nil "a\\"\\n" [ ] ' dup ] var a public namespace main "g" "@T/g" save-namespace "g" erase-namespace "@T/g" include\ng:a . => [ 1 -2.5 nil "a\"\n" [ ] <word dup> ]
+1.0 0.0 / var i 0.0 0.0 / var n -1.0 0.0 / var m "main" "@T/g" save-namespace "main" erase-namespace "@T/g" include\ni . n . m . => inf nan -inf
+0 70000 range var a "main" "@T/g" save-namespace "main" erase-namespace "@T/g" include\na len . a sum . => 70000 2449965000
+[ 0 6000 range [ 1 ] 0 4000 range ] var a "main" "@T/g" save-namespace "main" erase-namespace "@T/g" include\na len . a 0 at sum . a 1 at . a 2 at sum . => 3 17997000 [ 1 ] 7998000
+[ ] var a a a push "main" "@T/g" ' save-namespace catch print nil a 0 put => cannot save a as text: it holds an array that contains itself
+namespace g : hid ; : give ' hid ; public namespace main nil var a g:give -> a "main" "@T/g" save-namespace => -:1: cannot save a as text: it holds g:hid, which is private
+: f 1 ; ' f var a : f 2 ; nil var b ' f -> b [ ' f a ] -> b "main" "@T/g" save-namespace => -:1: cannot save b as text: it holds an old definition of f
+: lit postpone literal ; immediate\n42\n: f lit ;\nf . "main" "@T/g" save-namespace => 42 -:4: cannot save f as text: its definition used values from the stack
+"nosuch" "@T/g" save-namespace => -:1: unknown namespace nosuch
+"main" "@T/no/g" save-namespace => -:1: cannot open @T/no/g: No such file or directory
+: c "5 ;" evaluate ; immediate\n: f 1 + c\n1 f . "main" "@T/g" save-namespace "main" erase-namespace "@T/g" include\n1 f . . => 5 5 2
+# namespaces: saving everything
+namespace g : hid 3 * ; : f hid ; public [ 1 ] var a public namespace main g:a var b "@T/i" save-all\n9 g:a push "@T/i" load-all\n5 g:f . b g:a = . b . => 15 -1 [ 1 ]
+[ ] var a a a push "@T/i" save-all nil a 0 put "main" erase-namespace "@T/i" load-all\na 0 at a = . nil a 0 put => -1
+: lit postpone literal ; immediate\n42\n: f lit ;\n"@T/i" save-all "main" erase-namespace "@T/i" load-all\nf . => 42
+: f { n -- r } n 1 <= if 1 else n n 1 - f * then ; \\ Factorial.\n"@T/i" save-all "main" erase-namespace "@T/i" load-all\n5 f . help f => 120 f { n -- r } Factorial.
+namespace old : x 1 ; public namespace main : u old:x ; "old" erase-namespace "@T/i" save-all "main" erase-namespace "@T/i" load-all\nu . namespace-list len . => 1 2
+"@T/i" save-all\nnamespace other : x 1 ; public namespace main : gone 1 ; "@T/i" load-all\nother:x .\ngone => 1 -:4: unknown word gone
+1 0.1 -9223372036854775807 1.0 0.0 / [ ] var r [ 5000000000 0.1 ] -> r clear "@T/i" save-all nil -> r "@T/i" load-all\nr . => [ 5000000000 0.1 ]
+: f "@T/i" save-all "@T/i" load-all 7 ; f . f . => 7 7
+: f\n 1 0 / ;\n"@T/i" save-all "@T/i" load-all\nf => -:2: division by zero in f called from -:4
+"junk" "@T/i" write-file : f 5 ; "@T/i" ' load-all catch print drop f . => @T/i was not made by save-all, or it is damaged5
+"@T/i" save-all "@T/i" read-file dup len 1 - 0 swap slice "@T/i" write-file "@T/i" load-all => -:1: @T/i was not made by save-all, or it is damaged
+"@T/none" load-all => -:1: cannot open @T/none: No such file or directory

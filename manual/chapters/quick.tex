@@ -1,0 +1,67 @@
+\chapter{Quick reference}
+\label{app:quick}
+
+\newcommand{\qr}[2]{\noindent\begin{minipage}{\textwidth}\subsection*{#1}#2\end{minipage}\par\bigskip}
+
+\section*{Forms}\markright{Forms}
+
+\begin{display}
+: name { parameters | locals -- results }  body ;
+-> name                     store
+value var name              create a global
+defer name                  create a deferred word
+' name                      the word as a value
+[ values ]                  make an array
+namespace name              switch namespace
+space:name                  a word from another namespace
+... ; public                let others use it
+... ; immediate             run it during compilation
+\\ text                     a comment that is kept
+help name                   show it
+
+condition if ... then
+condition if ... else ... then
+from to for name ... next
+begin ... condition until
+begin ... condition while ... repeat
+begin ... again             leave with exit
+\end{display}
+
+\section*{Words by subject}\markright{Words by subject}
+
+\noindent
+\begin{longtable}{@{}p{0.2\textwidth}p{0.76\textwidth}@{}}
+\toprule
+\endhead
+\bottomrule
+\endfoot
+Stack & \code{dup} \code{drop} \code{swap} \code{over} \code{rot} \code{clear} \code{.s} \\[3pt]
+Arithmetic & \code{+} \code{-} \code{*} \code{/} \code{mod} \code{negate} \code{abs} \code{min} \code{max} \code{sqrt} \code{pow} \code{exp} \code{ln} \code{sin} \code{cos} \code{tan} \code{atan} \code{random} \code{seed} \\[3pt]
+Rounding & \code{int} \code{floor} \code{round} \code{float} \code{fixed} \\[3pt]
+Comparison & \code{=} \code{<>} \code{<} \code{>} \code{<=} \code{>=} \code{0=} \\[3pt]
+Logic & \code{and} \code{or} \code{xor} \code{not} \\[3pt]
+Both kinds & \code{len} \code{at} \code{slice} \code{\&} \code{find} \\[3pt]
+Arrays & \code{array} \code{range} \code{put} \code{push} \code{pop} \code{copy} \code{reverse} \code{sort} \code{sort-by} \code{sum} \\[3pt]
+With a word & \code{each} \code{map} \code{filter} \code{reduce} \code{execute} \\[3pt]
+Strings & \code{split} \code{join} \code{replace} \code{starts?} \code{ends?} \code{trim} \code{upper} \code{lower} \code{pad-left} \code{pad-right} \code{lines} \code{chars} \code{chr} \\[3pt]
+Conversion & \code{str} \code{num} \code{type} \\[3pt]
+Output & \code{.} \code{print} \code{cr} \code{space} \code{emit} \\[3pt]
+Input, files & \code{read-line} \code{read-file} \code{write-file} \code{append-file} \code{file-exists?} \code{delete-file} \code{include} \\[3pt]
+Errors & \code{catch} \code{throw} \code{assert} \\[3pt]
+Namespaces & \code{namespaces} \code{namespace-list} \code{erase-namespace} \code{save-namespace} \code{save-all} \code{load-all} \\[3pt]
+Compiling & \code{immediate} \code{postpone} \code{literal} \code{parse-name} \code{evaluate} \\[3pt]
+System & \code{help} \code{doc} \code{words} \code{clock} \code{time} \code{args} \code{bye} \code{halt} \\
+\end{longtable}
+
+\section*{Order of arguments}\markright{Order of arguments}
+
+The ones that are easiest to forget:
+
+\begin{display}
+x array i put               string old new replace
+x array push                array start word reduce
+array i at                  array word map
+text name write-file        array separator join
+name file save-namespace
+value digits fixed          text width pad-left
+\end{display}

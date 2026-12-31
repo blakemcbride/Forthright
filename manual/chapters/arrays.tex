@@ -1,0 +1,206 @@
+\chapter{Arrays}
+\label{ch:arrays}
+
+\section{Making arrays}
+
+An array\index{array} holds a row of values. Square brackets make one from everything put on
+the stack between them:
+
+\begin{source}
+[ 10 20 30 ] .                  \ => [ 10 20 30 ]
+[ 1 2.5 "three" nil [ 4 5 ] ] . \ => [ 1 2.5 "three" nil [ 4 5 ] ]
+[ ] .                           \ => [ ]
+\end{source}
+
+The elements can be of any types, including other arrays. Since the brackets
+simply collect what is there, any code can go between them:
+
+\begin{source}
+[ 2 3 + "a" "b" & ] .           \ => [ 5 "ab" ]
+[ 1 6 for i i i * next ] .      \ => [ 1 4 9 16 25 ]
+\end{source}
+
+Two more ways to start:
+
+\begin{source}
+5 0 array .                     \ => [ 0 0 0 0 0 ]
+3 7 range .                     \ => [ 3 4 5 6 ]
+\end{source}
+
+\section{Elements}
+
+Positions start at 0. \code{at} reads an element, and \code{put} replaces one. \code{push} adds to
+the end, and \code{pop} removes from it:
+
+\begin{source}
+: demo { | list -- }
+    [ 10 20 30 ] -> list
+    list 0 at .                 \ 10
+    99 list 1 put
+    40 list push
+    list .                      \ [ 10 99 30 40 ]
+    list pop .                  \ 40
+    list len . ;                \ 3
+
+demo                    \ => 10 [ 10 99 30 40 ] 40 3
+\end{source}
+
+For \code{put} and \code{push}, the new value comes first, then the array. So \code{99 list 1 put}
+reads as \q{99, into list, at 1}.
+
+A position outside the array is an error:
+
+\begin{session}
+> [ 10 20 ] 2 at
+prompt:1: index 2 is outside 0 to 1
+\end{session}
+
+\section{Going through an array}
+
+\begin{source}
+: total { list | sum -- sum }
+    0 -> sum
+    0 list len for i  sum list i at + -> sum  next
+    sum ;
+
+[ 3 4 5 ] total .       \ => 12
+\end{source}
+
+Chapter~\ref{ch:wordvalues} shows shorter ways to do this.
+
+\section{Sharing}
+\label{sec:sharing}
+
+This is the one thing about arrays that surprises people.\index{array!sharing} Storing an array in a
+second place does not copy it. Both names refer to the same array, and a change
+made through one is seen through the other:
+
+\begin{source}
+: sharing { | a b -- }
+    [ 1 2 ] -> a
+    a -> b
+    3 b push
+    a . ;
+
+sharing                 \ => [ 1 2 3 ]
+\end{source}
+
+This is useful. A word can fill in or change an array that it was given:
+
+\begin{source}
+: double-all { list -- }
+    0 list len for i  list i at 2 *  list i put  next ;
+
+: try-it { | list -- }  [ 1 2 3 ] -> list  list double-all  list . ;
+
+try-it                  \ => [ 2 4 6 ]
+\end{source}
+
+When you want a separate array, use \code{copy}:
+
+\begin{source}
+: separate { | a b -- }
+    [ 1 2 ] -> a
+    a copy -> b
+    3 b push
+    a . b . ;
+
+separate                \ => [ 1 2 ] [ 1 2 3 ]
+\end{source}
+
+\code{copy} is shallow: if an element is itself an array, both copies share that element.
+
+\code{=} asks whether two arrays are the \emph{same} array, not whether they hold
+the same values:
+
+\begin{source}
+[ 1 2 ] [ 1 2 ] = .     \ => 0
+[ 1 2 ] dup = .         \ => -1
+\end{source}
+
+\section{Making new arrays from old}
+
+These words leave the original as it was:
+
+\begin{source}
+[ 5 1 4 ] sort .                \ => [ 1 4 5 ]
+[ 5 1 4 ] reverse .             \ => [ 4 1 5 ]
+[ 1 2 ] [ 3 ] & .               \ => [ 1 2 3 ]
+[ 1 2 3 4 5 ] 1 4 slice .       \ => [ 2 3 4 ]
+\end{source}
+
+\code{sort} puts numbers in increasing order and strings in byte order. \code{find} works on
+arrays as well as strings:
+
+\begin{source}
+[ "a" "b" "c" ] "b" find .      \ => 1
+[ "a" "b" "c" ] "z" find .      \ => nil
+\end{source}
+
+\section{Tables and records}
+
+An array of arrays makes a table:
+
+\begin{source}
+[ [ 1 2 3 ]
+  [ 4 5 6 ] ] var grid
+
+grid 1 at 2 at .        \ row 1, column 2   => 6
+\end{source}
+
+\begin{note}
+To make a table of zeros, do not write \code{3 3 0 array array}. That makes one row,
+and puts it in all three places. Make a new row each time:
+\code{[ 0 3 for i  3 0 array  next ]}.
+\end{note}
+
+A small array can also serve as a record. Give the positions names:
+
+\begin{source}
+: new-person { name age -- person }  [ name age ] ;
+: name-of { person -- name }  person 0 at ;
+: age-of { person -- age }  person 1 at ;
+: birthday { person -- }  person age-of 1 +  person 1 put ;
+
+: party { | p -- }
+    "Ann" 41 new-person -> p
+    p birthday
+    p name-of print " is " print p age-of print cr ;
+
+party                   \ => Ann is 42
+\end{source}
+
+The rest of the program then uses the names, and does not care how a person is
+stored.
+
+\section{A longer example}
+
+The sieve of Eratosthenes finds prime numbers by crossing out multiples:
+
+\begin{source}
+: primes-below { n | prime? out j -- out }
+    n 1 array -> prime?
+    [ ] -> out
+    2 n for i
+        prime? i at if
+            i out push
+            i i * -> j
+            begin j n < while
+                0 prime? j put
+                j i + -> j
+            repeat
+        then
+    next
+    out ;
+
+50 primes-below .
+\ => [ 2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 ]
+\end{source}
+
+\begin{exercises}
+\item Define \code{largest}, which leaves the largest number in an array.
+\item Define \code{swap-items}, with stack effect \code{list i j -{}-}, which exchanges two elements.
+\item Define \code{same?}, with stack effect \code{a b -{}- f}, which is true if two arrays have
+  equal elements in the same order.
+\item Define \code{transpose}, which turns the rows of a table into columns.
+\end{exercises}

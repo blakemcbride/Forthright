@@ -1,0 +1,41 @@
+\ sales.fr - total the amounts for each region in a file
+\ Usage: forthright sales.fr sales.csv
+
+[ ] var regions                 \ each element is [ name total ]
+
+\ The entry for a region, made if there is none yet.
+: region { name | entry -- entry }
+    0 regions len for i
+        regions i at 0 at name = if regions i at exit then
+    next
+    [ name 0 ] -> entry
+    entry regions push
+    entry ;
+
+\ Add one line, such as  north,120.50
+: add-line { line | parts amount entry -- }
+    line "," split -> parts
+    parts len 2 = "expected two fields" assert
+    parts 1 at num -> amount
+    amount nil <> "the amount is not a number" assert
+    parts 0 at region -> entry
+    entry 1 at amount +  entry 1 put ;
+
+\ Add every line.  A bad line is reported and skipped.
+: add-all { list | err -- }
+    0 list len for i
+        list i at ' add-line catch -> err
+        err if
+            "line " print  i 1 + print  ": " print  err print cr
+        then
+    next ;
+
+: larger? { a b -- f }  a 1 at b 1 at > ;
+
+: show { entry -- }
+    entry 0 at 8 pad-right print
+    entry 1 at 2 fixed 10 pad-left print cr ;
+
+args len 1 = "usage: sales.fr file" assert
+args 0 at read-file lines add-all
+regions ' larger? sort-by ' show each

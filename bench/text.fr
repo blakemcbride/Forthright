@@ -1,0 +1,6 @@
+: build { n | parts -- s }
+    [ ] -> parts
+    0 n for i  "item " i str & parts push  next
+    parts "," join ;
+: go { | t -- t }  0 -> t  0 10 for k  200000 build len t + -> t  next t ;
+go . cr

@@ -1,0 +1,77 @@
+\chapter{Global variables}
+
+\section{Creating and changing}
+
+\code{var} creates a variable\index{global variables} that every word defined after it can use, and gives it its first
+value:
+
+\begin{source}
+0 var count
+
+: tick  count 1 + -> count ;
+
+tick tick tick
+count .                 \ => 3
+\end{source}
+
+It works like a local. The name gives the value, and the arrow changes it.
+
+A global can hold a value of any type, and the type can change. \code{var} is used
+outside definitions, because it makes a new name.
+
+\section{When to use one}
+
+A global suits something there is only one of: a setting, a cache, the state of
+the whole program. For anything else, prefer parameters and results. A word that
+uses only its parameters can be understood by itself and tried at the prompt.
+
+If a parameter or local has the same name as a global, the word sees its own:
+
+\begin{source}
+10 var size
+
+: show { size -- }  size . ;
+
+5 show                  \ => 5
+size .                  \ => 10
+\end{source}
+
+\section{Constants}
+
+There is no special word for a constant. A word that does nothing but leave a
+value is one, and cannot be changed by accident:
+
+\begin{source}
+: days-per-week  7 ;
+: seconds-per-day  24 60 * 60 * ;
+
+seconds-per-day days-per-week * .       \ => 604800
+\end{source}
+
+\section{Remembering results}
+
+Here a global array keeps answers that have been worked out already, so that
+each is worked out only once:
+
+\begin{source}
+100 nil array var known
+
+: fib { n | answer -- answer }
+    n 2 < if n exit then
+    known n at -> answer
+    answer nil = if
+        n 1 - fib  n 2 - fib  + -> answer
+        answer known n put
+    then
+    answer ;
+
+80 fib .                \ => 23416728348467685
+\end{source}
+
+Without the array, this would take about 76 quadrillion calls.
+
+\begin{exercises}
+\item Write \code{push-undo} and \code{pop-undo}, which keep strings in a global array.
+  \code{pop-undo} should leave \code{nil} when there are none.
+\item Write \code{next-id}, which leaves 1 the first time, 2 the second time, and so on.
+\end{exercises}

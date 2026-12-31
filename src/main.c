@@ -1,0 +1,125 @@
+/* main.c - the prompt and the script runner.
+
+     forthright                  interactive
+     forthright file [arg ...]   run the file; args holds the arguments
+     forthright - [arg ...]      run standard input without a prompt */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "vm.h"
+
+static char *read_all(FILE *f)
+{
+    size_t n = 0, cap = 4096, got;
+    char *b = vm_xrealloc(NULL, cap);
+    while ((got = fread(b + n, 1, cap - n - 1, f)) > 0) {
+        n += got;
+        if (cap - n < 2)
+            b = vm_xrealloc(b, cap *= 2);
+    }
+    b[n] = 0;
+    return b;
+}
+
+/* Run standard input as a script. */
+static int run_stdin(VM *vm)
+{
+    char *text = read_all(stdin);
+    int rc;
+    vm_set_file(vm, "-");
+    rc = vm_eval(vm, text) || vm_finish(vm);
+    free(text);
+    return rc;
+}
+
+static int bye(VM *vm)
+{
+    (void)vm;
+    exit(EXIT_SUCCESS);
+}
+
+static int halt(VM *vm)                 /* n halt: stop with exit status n */
+{
+    int64_t n;
+    if (vm_get_int(vm, 1, &n))
+        return -1;
+    if (n < 0 || n > 255)
+        return vm_error(vm, "halt needs a status from 0 to 255");
+    exit((int)n);
+}
+
+/* The arguments after the script's name, as an array of strings. */
+static int args(VM *vm)
+{
+    char **p = vm_get_data(vm);
+    int n = 0;
+    for (; *p; p++, n++)
+        if (vm_push_string(vm, *p, strlen(*p)))
+            return -1;
+    return vm_make_array(vm, n);
+}
+
+/* Read a line of any length; NULL at end of input. */
+static char *read_line(void)
+{
+    size_t n = 0, cap = 128;
+    char *b = vm_xrealloc(NULL, cap);
+    int ch;
+    while ((ch = getchar()) != EOF) {
+        if (n + 2 > cap)
+            b = vm_xrealloc(b, cap *= 2);
+        b[n++] = (char)ch;
+        if (ch == '\n')
+            break;
+    }
+    if (!n) {
+        free(b);
+        return NULL;
+    }
+    b[n] = 0;
+    return b;
+}
+
+static void interact(VM *vm)
+{
+    char *s;
+    for (;;) {
+        if (vm_pending(vm))
+            fputs("... ", stdout);
+        else if (strcmp(vm_namespace(vm), "main") == 0)
+            fputs("> ", stdout);
+        else
+            printf("%s> ", vm_namespace(vm));
+        fflush(stdout);
+        s = read_line();
+        if (!s)
+            break;
+        if (vm_eval(vm, s)) {
+            vm_report(vm, stdout);
+            vm->line++;         /* the failed line was not counted */
+        } else if (!vm_pending(vm))
+            puts(" ok");
+        free(s);
+    }
+    putchar('\n');
+}
+
+int main(int argc, char **argv)
+{
+    VM *vm = vm_new();
+    int rc = 0;
+    vm_register(vm, "bye", bye);
+    vm_register(vm, "halt", halt);
+    vm_register(vm, "args", args);
+    vm_set_data(vm, argv + (argc > 2 ? 2 : argc));
+    if (argc < 2)
+        interact(vm);
+    else {
+        rc = strcmp(argv[1], "-") == 0 ? run_stdin(vm) : vm_load(vm, argv[1]);
+        fflush(stdout);
+        if (rc)
+            vm_report(vm, stderr);
+    }
+    vm_free(vm);
+    return rc ? EXIT_FAILURE : EXIT_SUCCESS;
+}

@@ -1,0 +1,174 @@
+% The Forthright manual.  Build it with "make" in this directory.
+%
+% It is laid out for double-sided printing on letter paper: the inner margin is
+% wider, for the binding, and chapters start on right-hand pages.  For A4, change
+% letterpaper to a4paper in the two places below.
+\documentclass[11pt,twoside,openright,letterpaper]{book}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[varqu,varl,scaled=0.95]{inconsolata}
+\usepackage{textcomp}
+\usepackage{microtype}
+\usepackage[letterpaper,twoside,inner=1.3in,outer=1in,top=1in,bottom=1in,
+            headheight=14pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{emptypage}          % nothing at all on blank left-hand pages
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{makeidx}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\usepackage{bookmark}
+
+\makeindex
+
+% ---- headers: page numbers at the outer edge ----
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\thepage}
+\fancyhead[RE]{\small\nouppercase{\leftmark}}
+\fancyhead[LO]{\small\nouppercase{\rightmark}}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[LE,RO]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}}
+
+\titleformat{\chapter}[display]{\normalfont\huge\bfseries}
+  {\large\normalfont\chaptertitlename\ \thechapter}{8pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{10pt}{28pt}
+
+\titlespacing*{\section}{0pt}{3.2ex plus 0.6ex}{1.6ex}
+\titlespacing*{\subsection}{0pt}{2.6ex plus 0.5ex}{1.2ex}
+\newcommand{\sectionbreak}{\needspace{7\baselineskip}}  % no heading alone at the foot
+
+% room for section numbers such as 18.12 in the contents
+\makeatletter
+\renewcommand*{\l@section}{\@dottedtocline{1}{1.5em}{2.9em}}
+\makeatother
+
+% ---- code ----
+% source   Forthright source; every block is run by check.py
+% session  a dialogue at the prompt; also run
+% display  anything else
+\lstset{
+  basicstyle=\ttfamily\small,
+  columns=fullflexible, keepspaces=true, upquote=true,
+  showstringspaces=false, breaklines=false,
+  aboveskip=0.8\baselineskip, belowskip=0.6\baselineskip,
+  xleftmargin=1.5em, literate={-}{-}1
+}
+% A section may start with an example.  LaTeX would then still think it is just
+% after a heading, and leave no space above the next one.
+\makeatletter
+\newcommand{\afterexample}{\@nobreakfalse}
+\makeatother
+\lstnewenvironment{source}{}{\afterexample}
+\lstnewenvironment{session}{\lstset{frame=leftline,framesep=8pt,rulecolor=\color{gray}}}{\afterexample}
+\lstnewenvironment{display}{}{\afterexample}
+\newcommand{\program}[1]{\lstinputlisting[frame=lines,framesep=6pt,
+  basicstyle=\ttfamily\footnotesize,xleftmargin=0pt]{examples/#1}\afterexample}
+\newcommand{\progoutput}[1]{\lstinputlisting{examples/#1}}
+
+\DeclareRobustCommand{\code}[1]{{\ttfamily #1}}
+\pdfstringdefDisableCommands{\def\code#1{#1}\def\textquotesingle{'}\def\textquotedbl{"}}
+\newcommand{\q}[1]{``#1''}
+\newcommand{\term}[1]{\emph{#1}}
+
+% One word in the reference part: name and stack effect.  The index entry is
+% written after it, not passed to it, or makeindex would list the word twice.
+\newcommand{\entry}[2]{\par\addvspace{1.4ex}\needspace{3\baselineskip}%
+  \noindent{\large\code{\textbf{#1}}}\hfill{\small\code{#2}}%
+  \par\nobreak\vspace{0.3ex}\noindent\ignorespaces}
+
+% A point worth stopping for.
+\newenvironment{note}{\par\addvspace{1.2ex}\begin{list}{}{\leftmargin=1.5em\rightmargin=1.5em}%
+  \item[]\textbf{Note.}\ \ignorespaces}{\end{list}\addvspace{1.2ex}}
+
+\newenvironment{exercises}{\section*{Exercises}\addcontentsline{toc}{section}{Exercises}%
+  \markright{Exercises}\begin{enumerate}[label=\thechapter.\arabic*,leftmargin=3em]}{\end{enumerate}}
+
+\setlist{itemsep=0.3ex,parsep=0.2ex}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\raggedbottom
+\emergencystretch=2em
+
+\title{Forthright}
+\author{Blake McBride}
+\date{2026}
+
+\begin{document}
+
+\frontmatter
+\begin{titlepage}
+  \centering
+  \vspace*{1.8in}
+  {\fontsize{44}{50}\selectfont\bfseries Forthright\par}
+  \vspace{0.35in}
+  {\Large Tutorial and Reference Manual\par}
+  \vfill
+  {\large Blake McBride\par}
+  \vspace{0.2in}
+  {2026\par}
+  \vspace*{0.6in}
+\end{titlepage}
+
+\thispagestyle{empty}
+\null\vfill
+\noindent Forthright: Tutorial and Reference Manual
+
+\medskip
+\noindent This manual describes the version of Forthright built from the source
+that accompanies it. The examples were checked by running them.
+\cleardoublepage
+
+\tableofcontents
+
+\input{chapters/preface}
+
+\mainmatter
+
+\part{Tutorial}
+\input{chapters/starting}
+\input{chapters/stack}
+\input{chapters/defining}
+\input{chapters/values}
+\input{chapters/decisions}
+\input{chapters/loops}
+\input{chapters/strings}
+\input{chapters/arrays}
+\input{chapters/globals}
+\input{chapters/wordvalues}
+\input{chapters/errors}
+\input{chapters/files}
+\input{chapters/namespaces}
+\input{chapters/extending}
+\input{chapters/programs}
+
+\part{Reference}
+\input{chapters/language}
+\input{chapters/syntaxwords}
+\input{chapters/words}
+\input{chapters/messages}
+\input{chapters/cinterface}
+\input{chapters/inside}
+
+\appendix
+\part{Appendices}
+\input{chapters/standard}
+\input{chapters/quick}
+\input{chapters/answers}
+
+\backmatter
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{Index}
+\printindex
+
+\end{document}

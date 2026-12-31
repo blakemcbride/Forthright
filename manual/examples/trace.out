@@ -1,0 +1,5 @@
+Each gets 25
+Each gets trace.fr:4: division by zero
+  in share
+  called from report (trace.fr:8)
+  called from trace.fr:11

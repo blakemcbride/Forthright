@@ -1,0 +1,5 @@
+: loops { n | sum -- sum }
+    0 -> sum
+    0 n for i  0 n for j  sum i j * + 7 mod -> sum  next next
+    sum ;
+10000 loops . cr

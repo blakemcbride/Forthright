@@ -1,0 +1,132 @@
+\chapter{Numbers and other values}
+
+\section{Types}
+
+Every value has a type.\index{types} There are six:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Type & Example & \\
+\midrule
+integer & \code{42} & a whole number \\
+float & \code{3.5} & a number with a fraction \\
+string & \code{\textquotedbl{}text\textquotedbl{}} & Chapter~\ref{ch:strings} \\
+array & \code{[ 1 2 3 ]} & Chapter~\ref{ch:arrays} \\
+word & \code{\textquotesingle{} square} & Chapter~\ref{ch:wordvalues} \\
+nil & \code{nil} & no value \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The word \code{type} tells you which one a value is:
+
+\begin{source}
+42 type print cr        \ => integer
+4.2 type print cr       \ => float
+nil type print cr       \ => nil
+\end{source}
+
+\section{Integers}
+
+Integers\index{integer} have 64 bits, so they range from $-9223372036854775808$ to
+$9223372036854775807$. A result outside that range is an error. It never wraps
+around to a wrong answer:
+
+\begin{session}
+> 9223372036854775807 1 +
+prompt:1: integer overflow in +
+\end{session}
+
+Integers can also be written in base 16, with \code{0x} in front:
+
+\begin{source}
+0xff .                  \ => 255
+\end{source}
+
+Dividing two integers gives an integer; any fraction is dropped. \code{mod} gives the
+remainder:\index{division}
+
+\begin{source}
+17 5 / .                \ => 3
+17 5 mod .              \ => 2
+-17 5 / .               \ => -3
+-17 5 mod .             \ => -2
+\end{source}
+
+\section{Floats}
+
+A number with a decimal point or an exponent is a float\index{float}:
+
+\begin{source}
+1.5 .                   \ => 1.5
+2e3 .                   \ => 2000.0
+.25 .                   \ => 0.25
+\end{source}
+
+A float always prints with a decimal point or an exponent, so you can tell it
+from an integer. It is printed with as many digits as it takes to identify it
+exactly:
+
+\begin{source}
+0.1 0.2 + .             \ => 0.30000000000000004
+\end{source}
+
+That is not a fault. The value 0.1 cannot be held exactly in binary, and
+Forthright shows what is really there. To print a rounded value, use \code{fixed}, which
+makes a string with a given number of decimals:
+
+\begin{source}
+0.1 0.2 + 2 fixed print cr      \ => 0.30
+\end{source}
+
+\section{Mixing the two}
+
+The same words work on both kinds of number. If either operand is a float, so is
+the result:
+
+\begin{source}
+7 2 / .                 \ => 3
+7 2.0 / .               \ => 3.5
+7 float 2 / .           \ => 3.5
+\end{source}
+
+\code{float} converts an integer to a float. In the other direction, you choose how to
+round:
+
+\begin{source}
+2.7 int .               \ drops the fraction         => 2
+2.7 floor .             \ down                       => 2
+2.7 round .             \ to the nearest             => 3
+-2.7 int .              \                            => -2
+-2.7 floor .            \                            => -3
+\end{source}
+
+\section{Mathematics}
+
+\begin{source}
+2 sqrt .                \ => 1.4142135623730951
+2 10 pow .              \ => 1024.0
+-5 abs .                \ => 5
+5 negate .              \ => -5
+3 8 max .               \ => 8
+1 atan 4 * .            \ => 3.141592653589793
+\end{source}
+
+There are also \code{sin}, \code{cos}, \code{tan}, \code{exp}, \code{ln}, \code{min} and \code{random}. Angles are in
+radians. The full list is in Section~\ref{sec:arithmetic}.
+
+\section{Nil}
+
+\code{nil}\index{nil} stands for the absence of a value. A local variable holds \code{nil} until something
+is stored in it, and several words return \code{nil} for \q{not found}. Using it in
+arithmetic is an error, so a missing value does not go unnoticed.
+
+\begin{exercises}
+\item Define \code{even?}, with stack effect \code{n -{}- f}, using \code{mod} and \code{0=}. (\code{0=} leaves true
+  if the value is zero.)
+\item Define \code{hours}, which takes a number of minutes and leaves the hours and
+  the minutes that remain: \code{135 hours} should leave \code{2 15}.
+\item Define \code{round-to}, with stack effect \code{x step -{}- y}, which rounds to the nearest
+  multiple of the step. \code{7.3 0.5 round-to .} should print \code{7.5}.
+\end{exercises}

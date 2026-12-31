@@ -1,0 +1,57 @@
+\chapter{Preface}
+\markboth{Preface}{Preface}
+
+Forth has two qualities that few languages can match: it is simple enough for
+one person to understand completely, and it is fast. A program is a series of
+small words, each built from earlier ones, tried out at a prompt as they are
+written.
+
+It also has habits that drive people away. Values have no names, so a reader
+must keep track of what is where on the stack. Values have no types, so adding
+a string's address to a number is accepted without complaint. Floating point is
+an extra, with a stack and a set of words of its own. A small mistake can bring
+down the whole system.
+
+Forthright keeps the first list and fixes the second:
+
+\begin{itemize}
+\item Parameters and local variables have names, and can hold a value of any type.
+\item Every value knows its type. One \code{+} adds integers and floats, and adding a
+  string is an error with a clear message.
+\item Strings and arrays are ordinary values. Their memory is looked after for you.
+\item Errors say what went wrong, on which line, and how the program got there.
+  A program can catch them.
+\item Namespaces keep the parts of a large program out of each other's way.
+\item It is written in Standard C, and can be used on its own or inside a C
+  program.
+\end{itemize}
+
+It is not a Forth that runs existing Forth programs. If you know Forth,
+Appendix~\ref{app:standard} lists what is different.
+
+\section*{How to read this book}
+
+\textbf{Part I} is a tutorial. It assumes that you have programmed in some
+language, but not in Forth. The chapters build on each other, and each ends with
+a few exercises; the answers are in Appendix~\ref{app:answers}.
+
+\textbf{Part II} is the reference: the exact rules of the language, every word,
+the error messages, the C interface, and a description of how it all works
+inside.
+
+\section*{Conventions}
+
+Forthright source is shown in \code{this typeface}. In examples, a comment that
+starts with \code{=>} shows what the program prints at that point:
+
+\begin{source}
+2 3 + .                 \ => 5
+\end{source}
+
+A line down the side marks a session at the prompt. What follows \code{>} is typed by
+you; the rest is the reply:
+
+\begin{session}
+> 2 3 + .
+5  ok
+\end{session}

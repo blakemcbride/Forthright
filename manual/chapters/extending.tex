@@ -1,0 +1,138 @@
+\chapter{Extending the language}
+\label{ch:extending}
+
+In most languages, \code{if} and \code{while} are fixed. In Forth, and in Forthright, the
+compiler is made of words, and you can add to it. This is an advanced subject,
+and many programs never need it.
+
+\section{Compiling and running}
+
+When Forthright reads a definition, it does not run the words in the body. It
+\term{compiles} them: it adds to the new word an instruction to run them later.
+
+Some words are different. When the compiler meets \code{if}, that word runs at once, and
+arranges for a jump. Such words are called \term{immediate}\index{immediate words}. You can make your own
+by writing \code{immediate} after a definition:
+
+\begin{source}
+: note  "[compiling] " print ; immediate
+
+: test  note 5 . ;      \ => [compiling]
+test                    \ => 5
+\end{source}
+
+\code{note} ran once, while \code{test} was being compiled. It left no trace in \code{test}.
+
+\section{Postpone}
+
+An immediate word is useful when it adds something to the word being compiled.
+\code{postpone}\index{postpone@\code{postpone}} does that. In an immediate word, \code{postpone x} means: do now what
+\code{x} would have done if it had been written there.
+
+This defines \code{unless}, which is \code{if} with the test reversed:
+
+\begin{source}
+: unless  postpone 0= postpone if ; immediate
+
+: check { n -- }  n unless "zero" else "not zero" then print cr ;
+
+0 check                 \ => zero
+5 check                 \ => not zero
+\end{source}
+
+When the compiler meets \code{unless} in \code{check}, it acts as though you had written \code{0= if}. The
+\code{else} and \code{then} that follow match up as usual.
+
+\section{Compiling a value}
+
+\code{literal}\index{literal@\code{literal}} takes a value from the stack and compiles code that will put it back. With it, work
+can be done once, during compilation, instead of every time the word runs:
+
+\begin{source}
+: week  7 24 * 60 * 60 *  postpone literal ; immediate
+
+: seconds { weeks -- n }  weeks week * ;        \ compiled as weeks 604800 *
+
+2 seconds .             \ => 1209600
+\end{source}
+
+\section{Building source text}
+
+There is a second way, which is often easier. \code{evaluate}\index{evaluate@\code{evaluate}} takes a string, and compiles it as
+if it stood in the source at that point. \code{parse-name}\index{parse-name@\code{parse-name}} reads the next word of the source,
+so an immediate word can take a name that follows it:
+
+\begin{source}
+\ ++ name   adds one to a variable
+: ++ { | name -- }
+    parse-name -> name
+    name " 1 + -> " & name & evaluate ; immediate
+
+: demo { x -- }  ++ x  ++ x  x . ;
+5 demo                  \ => 7
+
+0 var hits
+++ hits  ++ hits
+hits .                  \ => 2
+\end{source}
+
+For \code{++ x}, the text is \code{x 1 + -> x}. That is what gets compiled, and it runs as fast
+as if you had written it out.
+
+\begin{note}
+The names in the text are looked up where the immediate word is \emph{used}. If
+it is in another namespace, the text needs full names, and those words must be public.
+\code{postpone} does not have this limit, and can use private words.
+\end{note}
+
+\code{evaluate} also works in an ordinary word. The text is then run at once:
+
+\begin{source}
+"2 3 + ." evaluate      \ => 5
+\end{source}
+
+Never do this with text that comes from someone you do not trust. It can do
+anything your program can.
+
+\section{Deferred words}
+\label{sec:defer}
+
+A word must be defined before it is used. When two words call each other, one of
+them has to come first. \code{defer}\index{defer@\code{defer}} makes a name now, and leaves its meaning for
+later:
+
+\begin{source}
+defer odd?
+
+: even? { n -- f }  n 0 = if -1 else n 1 - odd?  then ;
+: is-odd { n -- f }  n 0 = if 0 else n 1 - even? then ;
+' is-odd -> odd?
+
+10 even? .              \ => -1
+7 even? .               \ => 0
+\end{source}
+
+The arrow sets it, as with a variable, and the value must be a word. It can be
+set again at any time, and everything that uses it changes at once. That makes
+\code{defer} useful for behavior that others may want to replace:
+
+\begin{source}
+defer log
+: quiet { s -- } ;
+: loud { s -- }  "LOG: " print s print cr ;
+
+: work  "working" log ;
+
+' quiet -> log   work
+' loud -> log    work           \ => LOG: working
+\end{source}
+
+A public deferred word can be set from other namespaces, unlike a public
+variable.
+
+\begin{exercises}
+\item Define \code{-{}- name} in the manner of \code{++ name}, to subtract one. Why must it have a
+  different name from \code{-{}-}? Call it \code{dec}.
+\item Define an immediate word \code{times}, so that \code{5 times i ... next} is the same as
+  \code{0 5 for i ... next}.
+\end{exercises}

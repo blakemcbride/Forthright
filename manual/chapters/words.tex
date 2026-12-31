@@ -1,0 +1,459 @@
+\chapter{Built-in words}
+\label{ch:words}
+
+Each entry shows the name, the stack effect, and what the word does. The letters in
+stack effects suggest what kind of value is meant:
+
+\begin{center}
+\begin{tabular}{ll@{\hspace{2.5em}}ll}
+\toprule
+\code{x} \code{y} & any value & \code{s} & string \\
+\code{a} \code{b} & number (or as described) & \code{array} & array \\
+\code{n} \code{i} & integer & \code{seq} & string or array \\
+\code{f} & true or false & \code{word} & word \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Unless it says otherwise, a value of the wrong type is an error.
+
+\section{The stack}
+\label{sec:stackwords}
+
+% word: dup
+\entry{dup}{x -{}- x x}\index{dup@\code{dup}}%
+Copies the top value. For an array, both refer to the same array.
+
+% word: drop
+\entry{drop}{x -{}-}\index{drop@\code{drop}}%
+Discards the top value.
+
+% word: swap
+\entry{swap}{x y -{}- y x}\index{swap@\code{swap}}%
+Exchanges the top two values.
+
+% word: over
+\entry{over}{x y -{}- x y x}\index{over@\code{over}}%
+Copies the second value to the top.
+
+% word: rot
+\entry{rot}{x y z -{}- y z x}\index{rot@\code{rot}}%
+Moves the third value to the top.
+
+% word: clear
+\entry{clear}{... -{}-}\index{clear@\code{clear}}%
+Discards everything on the stack.
+
+% word: .s
+\entry{.s}{-{}-}\index{.s@\code{.s}}%
+Prints the number of values on the stack, and then the values, with the top on the right. Changes nothing.
+
+\section{Arithmetic}
+\label{sec:arithmetic}
+
+% word: +
+% word: -
+% word: *
+\entry{+\quad -\quad *}{a b -{}- c}\index{+@\code{+}}\index{-@\code{-}}\index{*@\code{*}}%
+Sum, difference (a minus b) and product. Two integers give an integer, and overflow is an error. Otherwise the result is a float.
+
+% word: /
+\entry{/}{a b -{}- c}\index{/@\code{/}}%
+Quotient. Two integers give an integer, with the fraction dropped, so \code{-7 2 /} is -3; dividing by zero is an error. Otherwise
+the result is a float.
+
+% word: mod
+\entry{mod}{a b -{}- c}\index{mod@\code{mod}}%
+Remainder after \code{/}. It has the sign of a. For two integers, dividing by zero is an error. Also works on floats.
+
+% word: negate
+\entry{negate}{a -{}- b}\index{negate@\code{negate}}%
+Changes the sign.
+
+% word: abs
+\entry{abs}{a -{}- b}\index{abs@\code{abs}}%
+The number without its sign.
+
+% word: min
+% word: max
+\entry{min\quad max}{a b -{}- c}\index{min@\code{min}}\index{max@\code{max}}%
+The smaller or larger of the two. They also work on two strings.
+
+% word: sqrt
+\entry{sqrt}{a -{}- b}\index{sqrt@\code{sqrt}}%
+Square root, always as a float. For a negative number, the result is not-a-number.
+
+% word: pow
+\entry{pow}{a b -{}- c}\index{pow@\code{pow}}%
+a to the power b, always as a float.
+
+% word: exp
+% word: ln
+\entry{exp\quad ln}{a -{}- b}\index{exp@\code{exp}}\index{ln@\code{ln}}%
+$e$ to the power a, and the natural logarithm of a.
+
+% word: sin
+% word: cos
+% word: tan
+% word: atan
+\entry{sin\quad cos\quad tan\quad atan}{a -{}- b}\index{sin@\code{sin}}\index{cos@\code{cos}}\index{tan@\code{tan}}\index{atan@\code{atan}}%
+Sine, cosine, tangent, and the angle whose tangent is a. Angles are in radians.
+
+% word: float
+\entry{float}{a -{}- b}\index{float@\code{float}}%
+Converts to a float.
+
+% word: int
+% word: floor
+% word: round
+\entry{int\quad floor\quad round}{a -{}- n}\index{int@\code{int}}\index{floor@\code{floor}}\index{round@\code{round}}%
+Convert to an integer. \code{int} drops the fraction, \code{floor} goes down, and \code{round} goes to the nearest, with halves away from zero. It is an error if the
+result does not fit.
+
+% word: random
+\entry{random}{n -{}- i}\index{random@\code{random}}%
+A random integer from 0 to n-1. n must be above 0. It is not suitable for secrets such as passwords.
+
+% word: seed
+\entry{seed}{n -{}-}\index{seed@\code{seed}}%
+Sets the starting point of \code{random}. The same seed always gives the same series. Without it, each run is different, as it starts from the time of day in seconds.
+
+\section{Comparison and logic}
+
+% word: =
+% word: <>
+\entry{=\quad <>}{x y -{}- f}\index{=@\code{=}}\index{<>@\code{<>}}%
+Equal and not equal. They accept any values; see Chapter~\ref{ch:language}.
+
+% word: <
+% word: >
+% word: <=
+% word: >=
+\entry{<\quad >\quad <=\quad >=}{a b -{}- f}\index{<@\code{<}}\index{>@\code{>}}\index{<=@\code{<=}}\index{>=@\code{>=}}%
+Less, greater, less or equal, greater or equal. They accept two numbers or two strings.
+
+% word: 0=
+\entry{0=}{x -{}- f}\index{0=@\code{0=}}%
+True if x is false (\code{0}, \code{0.0} or \code{nil}), and false otherwise.
+
+% word: and
+% word: or
+% word: xor
+\entry{and\quad or\quad xor}{n n -{}- n}\index{and@\code{and}}\index{or@\code{or}}\index{xor@\code{xor}}%
+Combine the bits of two integers.
+
+% word: not
+\entry{not}{n -{}- n}\index{not@\code{not}}%
+Reverses every bit of an integer. It turns -1 into 0 and 0 into -1. For other values, use \code{0=}.
+
+\section{Strings and arrays}
+
+These words accept either kind. Positions count from 0: elements in an array, bytes in a string.
+
+% word: len
+\entry{len}{seq -{}- n}\index{len@\code{len}}%
+The number of elements or bytes.
+
+% word: at
+\entry{at}{seq i -{}- x}\index{at@\code{at}}%
+The element at position i. For a string, the byte there, as an integer from 0 to 255.
+
+% word: slice
+\entry{slice}{seq from to -{}- seq}\index{slice@\code{slice}}%
+A copy of the part that starts at from and ends before to. It is an error if $0 \le \mathit{from} \le \mathit{to} \le \mathit{length}$ does not hold.
+
+% word: &
+\entry{\&}{a b -{}- c}\index{&@\code{\&}}%
+Joins two strings, or two arrays, into a new one.
+
+% word: find
+\entry{find}{seq x -{}- i}\index{find@\code{find}}%
+In a string, the position where the string x first occurs. In an array, the position of the first element equal to x. If there is none,
+\code{nil}.
+
+\section{Arrays}
+
+% word: array
+\entry{array}{n x -{}- array}\index{array@\code{array}}%
+A new array of n elements, all x.
+
+% word: range
+\entry{range}{from to -{}- array}\index{range@\code{range}}%
+The integers from from to to-1.
+
+% word: put
+\entry{put}{x array i -{}-}\index{put@\code{put}}%
+Replaces the element at position i with x.
+
+% word: push
+\entry{push}{x array -{}-}\index{push@\code{push}}%
+Adds x at the end.
+
+% word: pop
+\entry{pop}{array -{}- x}\index{pop@\code{pop}}%
+Removes the last element and leaves it. It is an error if the array is empty.
+
+% word: copy
+\entry{copy}{array -{}- array}\index{copy@\code{copy}}%
+A new array with the same elements.
+
+% word: reverse
+\entry{reverse}{array -{}- array}\index{reverse@\code{reverse}}%
+A new array with the elements in the opposite order.
+
+% word: sort
+\entry{sort}{array -{}- array}\index{sort@\code{sort}}%
+A new array in increasing order. The elements must be all numbers or all strings. Equal elements keep their order.
+
+% word: sort-by
+\entry{sort-by}{array word -{}- array}\index{sort-by@\code{sort-by}}%
+A new array in the order given by the word, which has the effect \code{x y -{}- f} and leaves true if x goes before y. Equal elements keep their
+order.
+
+% word: sum
+\entry{sum}{array -{}- a}\index{sum@\code{sum}}%
+The sum of the elements; 0 for an empty array.
+
+% word: each
+\entry{each}{array word -{}-}\index{each@\code{each}}%
+Runs the word on each element in turn. The word may leave results on the stack.
+
+% word: map
+\entry{map}{array word -{}- array}\index{map@\code{map}}%
+A new array of the results. The word has the effect \code{x -{}- y}.
+
+% word: filter
+\entry{filter}{array word -{}- array}\index{filter@\code{filter}}%
+A new array of the elements for which the word leaves true. The word has the effect \code{x -{}- f}.
+
+% word: reduce
+\entry{reduce}{array x word -{}- y}\index{reduce@\code{reduce}}%
+Combines the elements into one value. The word has the effect \code{x element -{}- x}. It runs once for each element, starting with the x given.
+
+\noindent \code{each}, \code{map}, \code{filter} and \code{reduce} find the length once, before they start.
+
+\section{Strings}
+
+% word: split
+\entry{split}{s sep -{}- array}\index{split@\code{split}}%
+The parts of s between occurrences of sep. There is always at least one part, which may be empty. sep must not be empty.
+
+% word: join
+\entry{join}{array sep -{}- s}\index{join@\code{join}}%
+One string from an array of strings, with sep between them.
+
+% word: replace
+\entry{replace}{s old new -{}- s}\index{replace@\code{replace}}%
+Replaces every occurrence of old. After a replacement, the search goes on beyond it. old must not be empty.
+
+% word: starts?
+% word: ends?
+\entry{starts?\quad ends?}{s part -{}- f}\index{starts?@\code{starts?}}\index{ends?@\code{ends?}}%
+Does s start, or end, with part?
+
+% word: trim
+\entry{trim}{s -{}- s}\index{trim@\code{trim}}%
+Removes white space from both ends.
+
+% word: upper
+% word: lower
+\entry{upper\quad lower}{s -{}- s}\index{upper@\code{upper}}\index{lower@\code{lower}}%
+Change the letters a to z to capitals, or A to Z to small letters. Other characters are not affected.
+
+% word: pad-left
+% word: pad-right
+\entry{pad-left\quad pad-right}{s n -{}- s}\index{pad-left@\code{pad-left}}\index{pad-right@\code{pad-right}}%
+Add spaces on the left, or on the right, until s is n bytes long. A string that is already long enough is unchanged.
+
+% word: lines
+\entry{lines}{s -{}- array}\index{lines@\code{lines}}%
+The lines of a text, without line ends. Both the Unix and Windows line ends are recognized. A line end at the very end does not add an empty line.
+
+% word: chars
+\entry{chars}{s -{}- array}\index{chars@\code{chars}}%
+The characters of a UTF-8 text, each as a string. A byte that is not part of a valid character becomes a string by itself.
+
+% word: str
+\entry{str}{x -{}- s}\index{str@\code{str}}%
+Any value as text, as \code{.} would print it. A string is left as it is.
+
+% word: num
+\entry{num}{s -{}- a}\index{num@\code{num}}%
+The number that s represents, by the rules for numbers in source, or \code{nil} if it is not one. Spaces are not allowed.
+
+% word: fixed
+\entry{fixed}{a n -{}- s}\index{fixed@\code{fixed}}%
+The number as text with n decimals, from 0 to 100. A number exactly halfway is rounded by the C library, usually to the even digit.
+
+% word: chr
+\entry{chr}{n -{}- s}\index{chr@\code{chr}}%
+A string of one byte, with a value from 0 to 255.
+
+\section{Output}
+
+% word: .
+\entry{.}{x -{}-}\index{.@\code{.}}%
+Prints a value as it would be written in source, and then a space. Strings are shown in quotes, with escapes where needed. An array inside itself is shown
+as \code{[...]}.
+
+% word: print
+\entry{print}{x -{}-}\index{print@\code{print}}%
+Prints a value with nothing after it. A string is printed as it is, without quotes.
+
+% word: cr
+\entry{cr}{-{}-}\index{cr@\code{cr}}%
+Starts a new line.
+
+% word: space
+\entry{space}{-{}-}\index{space@\code{space}}%
+Prints a space.
+
+% word: emit
+\entry{emit}{n -{}-}\index{emit@\code{emit}}%
+Prints one byte. Only the lowest eight bits of n are used.
+
+\section{Input and files}
+
+Files are read and written as bytes, without conversion. A file name may not contain a zero byte. If the
+system refuses an operation, the message includes its reason.
+
+% word: read-line
+\entry{read-line}{-{}- s}\index{read-line@\code{read-line}}%
+Reads a line from the standard input, and leaves it without its line end. At the end of the input, leaves \code{nil}.
+
+% word: read-file
+\entry{read-file}{name -{}- s}\index{read-file@\code{read-file}}%
+The whole contents of a file.
+
+% word: write-file
+\entry{write-file}{s name -{}-}\index{write-file@\code{write-file}}%
+Writes s to a file. A file that is already there is replaced.
+
+% word: append-file
+\entry{append-file}{s name -{}-}\index{append-file@\code{append-file}}%
+Adds s to the end of a file, creating it if needed.
+
+% word: file-exists?
+\entry{file-exists?}{name -{}- f}\index{file-exists?@\code{file-exists?}}%
+True if the file can be opened for reading.
+
+% word: delete-file
+\entry{delete-file}{name -{}-}\index{delete-file@\code{delete-file}}%
+Deletes a file.
+
+% word: include
+\entry{include}{name -{}-}\index{include@\code{include}}%
+Compiles and runs a source file. Afterward the current namespace is what it was before.
+
+\section{Words as values}
+
+% word: execute
+\entry{execute}{word -{}-}\index{execute@\code{execute}}%
+Runs the word. The effect on the stack is that of the word.
+
+% word: type
+\entry{type}{x -{}- s}\index{type@\code{type}}%
+The type of x: \code{\textquotedbl{}integer\textquotedbl{}}, \code{\textquotedbl{}float\textquotedbl{}}, \code{\textquotedbl{}string\textquotedbl{}}, \code{\textquotedbl{}array\textquotedbl{}}, \code{\textquotedbl{}word\textquotedbl{}} or \code{\textquotedbl{}nil\textquotedbl{}}.
+
+\section{Errors}
+
+% word: catch
+\entry{catch}{word -{}- x}\index{catch@\code{catch}}%
+Runs the word. If it succeeds, leaves its results and then \code{nil}. If there is an error, leaves the value that was thrown, or the message as a string.
+In that case, what is below it depends on how the word was defined:
+\begin{itemize}
+\item If it was declared with parameters or results, its parameters are gone, and there is a \code{nil} for each declared result.
+\item Otherwise the depth is what it was before the word ran, but the values may have changed.
+\end{itemize}
+
+% word: throw
+\entry{throw}{x -{}-}\index{throw@\code{throw}}%
+Raises an error with the value x. If x is \code{nil}, does nothing. Not caught, a string is shown as the message, and any other value as
+\code{uncaught} with its type and value.
+
+% word: assert
+\entry{assert}{x s -{}-}\index{assert@\code{assert}}%
+Raises an error with the message s unless x is true.
+
+\section{Compiling}
+\label{sec:compiling}
+
+These are for extending the compiler; see Chapter~\ref{ch:extending}.
+
+% word: literal
+\entry{literal}{x -{}-}\index{literal@\code{literal}}%
+An immediate word. Compiles code that leaves x. It is nearly always used as \code{postpone literal}.
+
+% word: parse-name
+\entry{parse-name}{-{}- s}\index{parse-name@\code{parse-name}}%
+Reads the next token of the source line that is being compiled. It is an error if there is none.
+
+% word: evaluate
+\entry{evaluate}{s -{}-}\index{evaluate@\code{evaluate}}%
+If a word is being compiled, compiles s as part of it. Otherwise, runs s as source text. Outside a definition,
+an immediate word that uses it adds to the line being compiled.
+
+\section{Namespaces}
+\label{sec:spacewords}
+
+See Section~\ref{sec:saving}. Except for the two that only list, these cannot be used while a word is being compiled.
+
+% word: namespaces
+\entry{namespaces}{-{}-}\index{namespaces@\code{namespaces}}%
+Prints the name of each namespace, the number of words in it, and the memory it uses.
+
+% word: namespace-list
+\entry{namespace-list}{-{}- array}\index{namespace-list@\code{namespace-list}}%
+An array with an element \code{[ name words bytes ]} for each namespace. The number of words does not include old definitions. Memory that is
+used by two namespaces is counted in both. The number of bytes differs between systems.
+
+% word: erase-namespace
+\entry{erase-namespace}{name -{}-}\index{erase-namespace@\code{erase-namespace}}%
+Removes all words of a namespace. Code that uses them keeps working. Words written in C stay. \code{main} and the current namespace become empty, but still exist.
+
+% word: save-namespace
+\entry{save-namespace}{name file -{}-}\index{save-namespace@\code{save-namespace}}%
+Writes a namespace to a file as source. It is an error if something in it cannot be written that way.
+
+% word: save-all
+\entry{save-all}{file -{}-}\index{save-all@\code{save-all}}%
+Writes all namespaces to a binary file. Built-in words and words written in C are not in the file; it only refers to them.
+
+% word: load-all
+\entry{load-all}{file -{}-}\index{load-all@\code{load-all}}%
+Replaces each namespace that is in the file by the one from the file. If there is an error, nothing is changed.
+
+\section{Comments}
+
+% word: doc
+\entry{doc}{word -{}- s}\index{doc@\code{doc}}%
+The comment kept with a word or global, or \code{nil} if there is none. Several lines are separated by \code{\textbackslash{}n}.
+
+\section{The system}
+
+% word: words
+\entry{words}{-{}-}\index{words@\code{words}}%
+Prints the names that can be used here: the current namespace, the public words of others, and the built-in words.
+
+% word: clock
+\entry{clock}{-{}- a}\index{clock@\code{clock}}%
+Processor time used by the program, in seconds. The difference between two readings tells how long something took.
+
+% word: time
+\entry{time}{-{}- n}\index{time@\code{time}}%
+The time as a number of seconds. On most systems, it counts from the start of 1970.
+
+\noindent The following belong to the program \code{forthright}. They are not there when the
+language is used from C.
+
+% word: args
+\entry{args}{-{}- array}\index{args@\code{args}}%
+The arguments that followed the name of the script. Each use makes a new array.
+
+% word: bye
+\entry{bye}{-{}-}\index{bye@\code{bye}}%
+Ends the program with success.
+
+% word: halt
+\entry{halt}{n -{}-}\index{halt@\code{halt}}%
+Ends the program with exit status n, from 0 to 255.

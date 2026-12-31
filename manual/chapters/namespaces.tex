@@ -1,0 +1,210 @@
+\chapter{Namespaces}
+\label{ch:namespaces}
+
+\section{Why}
+
+In a large program, two parts will sooner or later want the same name. A
+\term{namespace}\index{namespace} is a dictionary of its own. The same name can be used in several
+without any conflict.
+
+A namespace also keeps things private. It has a few words for the rest of the
+program to use, and the others are its own business. You can change those freely,
+knowing that nothing outside depends on them.
+
+\section{Using namespaces}
+
+\code{namespace} switches to a namespace, and creates it if it is new. Everything defined from
+then on belongs to it:
+
+\begin{source}
+namespace geometry
+
+: square { n -- n }  n n * ;
+: circle-area { r -- a }  r square 3.14159 * ; public
+
+namespace main
+
+2 geometry:circle-area .        \ => 12.56636
+\end{source}
+
+You start in the namespace \code{main}. To use a word from another namespace, write the
+namespace, a colon, and the name.
+
+A word is private\index{private words} unless it is followed by \code{public}\index{public@\code{public}}. Here \code{circle-area} is public and \code{square} is
+not:
+
+\begin{session}
+> namespace geometry
+ ok
+geometry> : square { n -- n }  n n * ;
+ ok
+geometry> namespace main
+ ok
+> 5 geometry:square .
+prompt:4: geometry:square is private
+\end{session}
+
+The prompt shows where you are, except in \code{main}. To try a private word, switch to
+its namespace first. Privacy guards against accidents, not against you.
+
+\section{How a name is found}
+
+A plain name is looked for in the current namespace, and then among the built-in
+words. It is never looked for anywhere else. There is no way to import names, so
+whenever a word comes from elsewhere, the source says so.
+
+The built-in words live in a namespace called \code{forthright}. You can define your own
+version of one, and only your namespace will use it:
+
+\begin{source}
+namespace shouting
+: print { s -- }  s upper forthright:print ;
+"hello " print          \ => HELLO
+
+namespace main
+"hello" print cr        \ => hello
+\end{source}
+
+You can return to a namespace at any time and add to it.
+
+\section{Variables}
+
+Global variables are private too, and can be made public in the same way. Other
+namespaces can then read them, but not change them. For that, the owner provides
+a word, which can also check what it is given:
+
+\begin{source}
+namespace thermostat
+
+20 var target public
+
+: set-target { degrees -- }
+    degrees 5 >= degrees 30 <= and "out of range" assert
+    degrees -> target ; public
+
+namespace main
+
+22 thermostat:set-target
+thermostat:target .             \ => 22
+50 ' thermostat:set-target catch print cr       \ => out of range
+\end{source}
+
+\section{Private words as values}
+
+Only the \emph{name} of a word is private. A namespace may hand one of its
+private words to code elsewhere as a value:
+
+\begin{source}
+namespace stats
+
+: square { n -- n }  n n * ;
+: sum-of-squares { list -- n }  list ' square map sum ; public
+
+namespace main
+[ 1 2 3 ] stats:sum-of-squares .        \ => 14
+\end{source}
+
+\section{Namespaces and files}
+
+The usual arrangement is one namespace to a file, with the \code{namespace} line at the top.
+When a file ends, the namespace returns to what it was before the \code{include}, so
+the file needs no closing line.
+
+A file with no \code{namespace} line goes into whichever namespace is current when it is
+included.
+
+Section~\ref{sec:bank} shows a complete program arranged like this.
+
+\section{Listing and erasing}
+
+\code{namespaces} lists the namespaces, with the number of words in each and the memory that it uses:
+
+\begin{display}
+> namespaces
+forthright              112 words       26187 bytes
+main                      3 words         958 bytes
+geometry                 12 words        4310 bytes
+ ok
+\end{display}
+
+The memory includes the strings and arrays held by global variables. A program can get the same information as an array from
+\code{namespace-list}.
+
+\code{erase-namespace} removes everything in a namespace:\index{namespace!erasing}
+
+\begin{source}
+namespace scratch
+: double { n -- n }  n 2 * ; public
+
+namespace main
+: quadruple { n -- n }  n scratch:double scratch:double ;
+
+"scratch" erase-namespace
+5 quadruple .           \ => 20
+\end{source}
+
+As when a word is redefined, code that already uses the erased words keeps working. Only the names are gone. The
+memory is freed as soon as it can be: what is still used stays, and the rest goes at once.
+
+\section{Saving your work}
+\label{sec:saving}
+
+Work done at the prompt is lost when you leave, unless you save it. There are two ways.\index{saving}
+
+\subsection*{One namespace, as text}
+
+\code{save-namespace} writes a namespace as source that you can read and edit. \code{include} loads it again:\index{namespace!saving}
+
+\begin{source}
+namespace shop
+1.07 var rate
+: with-tax { price -- total }   \\ Adds the sales tax.
+    price rate * ; public
+
+namespace main
+"shop" "shop.fr" save-namespace
+"shop.fr" read-file print
+\ => \ The namespace shop, written by save-namespace.
+\ => namespace shop
+\ => 1.07 var rate
+\ => : with-tax { price -- total }   \\ Adds the sales tax.
+\ =>     price rate * ; public
+\end{source}
+
+Each definition is written as you typed it, with the comments inside it and those made with \code{\textbackslash{}\textbackslash{}}. Other comments between definitions are not kept.
+A global is written with the value it has now.
+
+If the namespace exists already, loading the file adds to it, as \code{include} always does. To have exactly what is in the file, erase the namespace first. If it uses other namespaces, a comment at the top of
+the file lists them; load those first.
+
+Some things cannot be written as source: an array that contains itself, a value that is a private word of another namespace or an old
+definition, and a word whose definition took values from the stack while it was compiled. Then there is an error that names the word, and no file is
+written. An array held by two globals becomes two separate arrays.
+
+\subsection*{Everything, as a binary file}
+
+\code{save-all} saves all namespaces in a single file, and \code{load-all} brings them back:\index{binary file}
+
+\begin{source}
+[ "milk" "eggs" ] var shopping
+"work.img" save-all
+
+"bread" shopping push
+"work.img" load-all
+shopping .              \ => [ "milk" "eggs" ]
+\end{source}
+
+This has none of the limits of the text form: every word and value comes back exactly as it was. The file can be moved to any other kind of
+computer.
+
+Each namespace in the file \emph{replaces} the one with the same name, including \code{main}. Namespaces that are not in the file are left alone. The file is
+checked completely first, so if anything is wrong with it, nothing is changed. The stack is not saved, and neither is the choice of current namespace.
+
+The file holds compiled code, so it belongs to one version of Forthright. A newer version may refuse it, with a message that says so. For
+keeping work over the years, use the text form.
+
+\begin{exercises}
+\item Make a namespace \code{counter} with public words \code{reset}, \code{bump} and \code{value}, and a private
+  variable to hold the count.
+\item In your own namespace, redefine \code{max} so that \code{nil} counts as smaller than any number.
+\end{exercises}

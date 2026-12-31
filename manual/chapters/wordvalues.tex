@@ -1,0 +1,125 @@
+\chapter{Words as values}
+\label{ch:wordvalues}
+
+\section{Quoting a word}
+
+Normally, naming a word runs it. An apostrophe in front gives you the word
+itself, as a value:\index{'@\code{\textquotesingle{}}}
+
+\begin{source}
+: square { n -- n }  n n * ;
+
+' square .              \ => <word square>
+5 ' square execute .    \ => 25
+\end{source}
+
+\code{execute}\index{execute@\code{execute}} takes a word from the stack and runs it. The apostrophe is a word too, so it
+needs a space after it.
+
+This may look like a long way round. The point is that the value can be stored,
+passed on, and run somewhere else.
+
+\section{Doing something to every element}
+
+Many loops over arrays have the same shape and differ only in what they do with
+each element. The word to use can be a parameter:
+
+\begin{source}
+: square { n -- n }  n n * ;
+: big? { n -- f }  n 10 > ;
+
+[ 1 2 3 4 5 ] ' square map .            \ => [ 1 4 9 16 25 ]
+[ 5 20 3 40 ] ' big? filter .           \ => [ 20 40 ]
+[ "a" "b" "c" ] ' print each cr         \ => abc
+[ 3 4 5 ] 0 ' + reduce .                \ => 12
+\end{source}
+
+\begin{itemize}
+\item \code{map} applies the word to each element, and collects the results in a new array.
+\item \code{filter} keeps the elements for which the word leaves a true value.
+\item \code{each} just runs the word on each element.
+\item \code{reduce} combines all the elements into one value. It begins with the value
+  given, here 0, and applies the word to what it has so far and the next element.
+\end{itemize}
+
+They combine well. This adds the squares of the odd numbers below 10:
+
+\begin{source}
+: square { n -- n }  n n * ;
+: odd? { n -- f }  n 2 mod ;
+
+0 10 range ' odd? filter ' square map sum .     \ => 165
+\end{source}
+
+\code{reduce} works with any word that takes two values and leaves one:
+
+\begin{source}
+[ 3 9 2 ] 0 ' max reduce .              \ => 9
+[ 1 2 3 4 ] 1 ' * reduce .              \ => 24
+\end{source}
+
+\section{Sorting your own way}
+
+\code{sort-by}\index{sort-by@\code{sort-by}} takes a word that is given two elements and says whether the first should come
+before the second:
+
+\begin{source}
+: shorter? { a b -- f }  a len b len < ;
+
+[ "banana" "fig" "apple" ] ' shorter? sort-by .
+\ => [ "fig" "apple" "banana" ]
+
+[ 3 1 2 ] ' > sort-by .                 \ => [ 3 2 1 ]
+\end{source}
+
+Elements that are equal keep their original order.
+
+\section{Writing your own}
+
+There is nothing special about \code{map} and the others. They are written in
+Forthright, and you can write words like them:
+
+\begin{source}
+\ Is the test true for any element?
+: any? { list test -- f }
+    0 list len for i
+        list i at test execute if -1 exit then
+    next
+    0 ;
+
+: negative? { n -- f }  n 0 < ;
+
+[ 3 -1 4 ] ' negative? any? .           \ => -1
+[ 3 1 4 ] ' negative? any? .            \ => 0
+\end{source}
+
+\section{Tables of actions}
+
+Words can be kept in arrays like any other value. This picks an operation by
+its name:
+
+\begin{source}
+[ [ "add" ' + ]  [ "times" ' * ]  [ "larger" ' max ] ] var operations
+
+: apply { a b name -- result }
+    0 operations len for i
+        operations i at 0 at name = if
+            a b operations i at 1 at execute exit
+        then
+    next
+    "no such operation: " name & throw ;
+
+6 7 "times" apply .     \ => 42
+6 7 "larger" apply .    \ => 7
+\end{source}
+
+\code{throw} is explained in the next chapter.
+
+\begin{exercises}
+\item Define \code{all?}, with stack effect \code{list test -{}- f}, which is true if the test is true for
+  every element.
+\item Use \code{map} and \code{join} to print \code{[ 1 2 3 ]} as \code{1, 2, 3}.
+\item Define \code{compose}, with stack effect \code{x first second -{}- y}, which runs two words one after the
+  other on a value.
+\item Use \code{reduce} to find the longest string in an array.
+\end{exercises}

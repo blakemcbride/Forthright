@@ -1,0 +1,74 @@
+\ calc.fr - evaluate expressions such as 2 * (3 + 4), one to a line
+
+[ ] var text                    \ the characters of the line
+0 var pos                       \ where we are in it
+
+: peek { -- c }  pos text len < if text pos at else "" then ;
+: advance  pos 1 + -> pos ;
+: skip-spaces  begin peek " " = while advance repeat ;
+
+\ Is c next, after any spaces?  If so, move past it.
+: accept { c -- f }
+    skip-spaces
+    peek c = if advance -1 else 0 then ;
+
+: digit? { c -- f }  c "0" >= c "9" <= and  c "." =  or ;
+
+: number { | start n -- n }
+    skip-spaces
+    pos -> start
+    begin peek digit? while advance repeat
+    text start pos slice "" join num -> n
+    n nil <> "expected a number" assert
+    n ;
+
+defer expression                \ needed by factor, defined below
+
+: factor { | value -- n }
+    "(" accept if
+        expression -> value
+        ")" accept "expected )" assert
+        value
+    else
+        number
+    then ;
+
+: term { | value -- n }
+    factor -> value
+    begin
+        "*" accept if  value factor * -> value  else
+        "/" accept if  value factor float / -> value  else
+        value exit
+        then then
+    again ;
+
+: sum-of-terms { | value -- n }
+    term -> value
+    begin
+        "+" accept if  value term + -> value  else
+        "-" accept if  value term - -> value  else
+        value exit
+        then then
+    again ;
+' sum-of-terms -> expression
+
+: calculate { line | value -- n }
+    line chars -> text
+    0 -> pos
+    expression -> value
+    skip-spaces
+    pos text len = "unexpected text at the end" assert
+    value ;
+
+: main { | line err -- }
+    begin
+        read-line -> line
+        line nil <>
+    while
+        line print " = " print
+        line ' calculate catch -> err
+        err if drop "error: " err & then
+        print cr
+    repeat ;
+
+main

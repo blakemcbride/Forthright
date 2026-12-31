@@ -1,0 +1,20 @@
+: point { cr ci | x y t n -- n }
+    0.0 -> x  0.0 -> y  0 -> n
+    begin
+        n 200 <
+    while
+        x x * y y * + 4.0 > if n exit then
+        x x * y y * - cr + -> t
+        2.0 x * y * ci + -> y
+        t -> x
+        n 1 + -> n
+    repeat
+    n ;
+: mandel { size | sum -- sum }
+    0 -> sum
+    0 size for row  0 size for col
+        col 3.0 * size / 2.0 -  row 2.0 * size / 1.0 -  point
+        sum + -> sum
+    next next
+    sum ;
+800 mandel . cr

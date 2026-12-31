@@ -1,0 +1,142 @@
+\chapter{Errors}
+\label{ch:errors}
+
+\section{Reading a message}
+
+Here is a program with a mistake in it:
+
+\program{trace.fr}
+
+This is what it prints:\index{trace}
+
+\progoutput{trace.out}
+
+The first line gives the file, the line number, and what went wrong. The rest is
+the \term{trace}: the word where it happened, then the word that called it, and so
+on back to the start. The cause is often a line or two down the list. Here,
+\code{share} did as it was told; the trouble is line 11, which asked for a division among
+no people.
+
+An error in a file ends the program, with an exit status that tells the
+system it failed. At the prompt, you simply get a new prompt.
+
+\section{Catching errors}
+
+Sometimes an error is something to deal with, not a reason to stop. \code{catch}\index{catch@\code{catch}} runs a
+word and reports how it went. It leaves \code{nil} if all was well, and the error message
+if not:
+
+\begin{source}
+: share { total people -- each }  total people / ;
+
+100 4 ' share catch .s clear    \ => <2> 25 nil
+100 0 ' share catch .s clear    \ => <2> nil "division by zero"
+\end{source}
+
+The error is always on top. Below it are the results that the word promised, or
+\code{nil} for each of them if it failed. So the stack has the same depth either way, and
+the code that follows is simple:
+
+\begin{source}
+: share { total people -- each }  total people / ;
+
+: try-share { total people | err -- }
+    total people ' share catch -> err
+    err if
+        drop                    \ the nil in place of the result
+        "Sorry: " print err print cr
+    else
+        "Each gets " print print cr
+    then ;
+
+100 4 try-share         \ => Each gets 25
+100 0 try-share         \ => Sorry: division by zero
+\end{source}
+
+This works because \code{nil} counts as false and a message counts as true.
+
+\section{Raising errors}
+
+When your own word cannot do its job, say so with \code{throw}:\index{throw@\code{throw}}
+
+\begin{source}
+: set-age { age -- }
+    age 0 < if "an age cannot be negative" throw then
+    "Age is " print age print cr ;
+
+30 set-age              \ => Age is 30
+-1 ' set-age catch print cr     \ => an age cannot be negative
+\end{source}
+
+\code{throw} stops everything back to the nearest \code{catch}, however many words are in
+between. With no \code{catch}, it is reported like any other error.
+
+\code{assert}\index{assert@\code{assert}} is a short form for checks. It raises the message unless the flag is
+true:
+
+\begin{source}
+: root { n -- r }
+    n 0 >= "root needs a positive number" assert
+    n sqrt ;
+
+16 root .               \ => 4.0
+-4 ' root catch print drop cr   \ => root needs a positive number
+\end{source}
+
+\section{Errors that carry more}
+
+You can throw any value, not just a string, and \code{catch} gives back exactly what was
+thrown. An array can hold details for the program to act on:
+
+\begin{source}
+: fetch { page -- text }
+    page 404 = if [ "missing" page ] throw then
+    "text of page " page str & ;
+
+: show { page | err -- }
+    page ' fetch catch -> err
+    err if
+        drop  err 0 at print " " print err 1 at print cr
+    else
+        print cr
+    then ;
+
+7 show                  \ => text of page 7
+404 show                \ => missing 404
+\end{source}
+
+\section{Passing an error on}
+
+\code{nil throw} does nothing. That makes it easy to do some tidying up whether or not
+there was an error, and then let the error continue on its way:
+
+\begin{source}
+: work { n -- }  10 n / . ;
+
+: careful { n | err -- }
+    "start " print
+    n ' work catch -> err
+    "end " print
+    err throw ;
+
+5 careful cr                    \ => start 2 end
+0 ' careful catch print cr      \ => start end division by zero
+\end{source}
+
+The trace of an error passed on in this way starts from the second \code{throw}.
+
+\section{What to catch}
+
+\code{catch} catches every error, including mistakes in the program such as an unknown
+type or a wrong position. Even a word that calls itself without end is caught.
+So keep the part inside \code{catch} small, and never throw a message away
+unread. It may be telling you about a bug.
+
+\begin{exercises}
+\item Define \code{safe-num}, with stack effect \code{s -{}- n}, which converts text to a number and throws
+  \q{not a number: ...} if it cannot.
+\item Define \code{or-else}, with stack effect \code{x word default -{}- y}. It runs the word on \code{x}; if
+  that fails, it leaves the default.
+\item Define \code{attempts}, with stack effect \code{word n -{}- f}. It runs a word that has no parameters or
+  results up to \code{n} times, until it succeeds, and says whether it did.
+\end{exercises}

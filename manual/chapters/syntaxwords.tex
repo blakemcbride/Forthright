@@ -1,0 +1,120 @@
+\chapter{Syntax words}
+\label{ch:syntax}
+
+These words act during compilation.\index{syntax words} They are part of the compiler: they cannot be
+redefined, used as names, or given to the word \code{\textquotesingle{}}. All except \code{:} can be used with
+\code{postpone}.
+
+Where a word affects the stack when the compiled code runs, the effect is shown at the right.
+
+\section{Definitions}
+
+% word: :
+\entry{:}{}\index{:@\code{:}}%
+\code{: name} starts the definition of a word. It may not be used inside a definition or an open control structure.
+
+% word: ;
+\entry{;}{}\index{;@\code{;}}%
+Ends a definition. Every control structure in it must be closed.
+
+% word: {
+\entry{\{}{}\index{(@\code{\textbraceleft}}%
+Starts the declaration of parameters, locals and results. See Chapter~\ref{ch:language}.
+
+% word: ->
+\entry{->}{x -{}-}\index{->@\code{->}}%
+\code{-> name} stores the top of the stack in a local, a global, or a deferred word. A local is looked for first. A
+global of another namespace cannot be changed. For a deferred word, x must be a word.
+
+% word: var
+\entry{var}{x -{}-}\index{var@\code{var}}%
+\code{var name} creates a global variable in the current namespace, with x as its first value. Not allowed inside a definition.
+If the name exists already, a new variable is made, and existing code keeps using the old one.
+
+% word: defer
+\entry{defer}{}\index{defer@\code{defer}}%
+\code{defer name} creates a deferred word, which runs the word that has been stored in it with \code{->}. Calling it before then is an error.
+Not allowed inside a definition.
+
+% word: public
+\entry{public}{}\index{public@\code{public}}%
+Lets other namespaces use the word, global or deferred word that was defined last. A new definition with the same name is private
+until it is marked too.
+
+% word: immediate
+\entry{immediate}{}\index{immediate@\code{immediate}}%
+Makes the word defined last run during compilation when it is used in source.
+
+% word: namespace
+\entry{namespace}{}\index{namespace@\code{namespace}}%
+\code{namespace name} makes that namespace the current one, creating it if needed. Not allowed inside a definition or an open control
+structure.
+
+% word: exit
+\entry{exit}{}\index{exit@\code{exit}}%
+Leaves the current word. Its declared results must be on the stack. At the prompt or outside a definition, it ends the line.
+
+% word: \\
+\entry{\textbackslash{}\textbackslash{}}{}\index{(@\code{\textbackslash{}\textbackslash{}}}%
+Starts a comment that is kept, and runs to the end of the line. It belongs to the word being defined, or else to the word or global defined last. It is an
+error if there is none since the last \code{namespace} or \code{include}. It cannot be used with \code{postpone}.
+
+% word: help
+\entry{help}{}\index{help@\code{help}}%
+\code{help name} prints the name and parameters of a word, or what kind of word it is, and the comment kept with it. A word of another namespace must be public.
+
+\section{Decisions and loops}
+
+% word: if
+% word: else
+% word: then
+\entry{if\quad else\quad then}{x -{}-}\index{if@\code{if}}\index{else@\code{else}}\index{then@\code{then}}%
+\code{if A then} runs A if x is true. \code{if A else B then} runs A if x is true, and B otherwise.
+
+% word: for
+% word: next
+\entry{for\quad next}{from to -{}-}\index{for@\code{for}}\index{next@\code{next}}%
+\code{for name A next} runs A with the local \code{name} set to from, from+1, and so on up to to-1. Both values must be integers. If from is not less
+than to, A does not run. The limit is worked out once, at the start. Storing a new integer in the counter
+affects where the loop goes next. After the loop, the name is no longer known.
+
+% word: begin
+% word: until
+\entry{begin\quad until}{x -{}-}\index{begin@\code{begin}}\index{until@\code{until}}%
+\code{begin A until} runs A, then takes x. It repeats while x is false.
+
+% word: begin
+% word: again
+\entry{begin\quad again}{}\index{begin@\code{begin}}\index{again@\code{again}}%
+\code{begin A again} repeats A until \code{exit} or an error.
+
+% word: while
+% word: repeat
+\entry{while\quad repeat}{x -{}-}\index{while@\code{while}}\index{repeat@\code{repeat}}%
+\code{begin A while B repeat} runs A, then takes x. If x is true, it runs B and starts again; if false, it ends. There may be more than one
+\code{while} before the \code{repeat}; each can end the loop.
+
+\section{Values}
+
+% word: nil
+\entry{nil}{-{}- nil}\index{nil@\code{nil}}%
+Leaves \code{nil}.
+
+% word: '
+\entry{\textquotesingle{}}{-{}- word}\index{'@\code{\textquotesingle{}}}%
+\code{\textquotesingle{} name} leaves the word itself without running it. For a global, it gives a word that leaves the global's value.
+
+% word: [
+% word: ]
+\entry{[\quad ]}{... -{}- array}\index{[@\code{[}}\index{]@\code{]}}%
+Collects everything that is put on the stack between the brackets into a new array.
+
+\section{Extending the compiler}
+
+% word: postpone
+\entry{postpone}{}\index{postpone@\code{postpone}}%
+\code{postpone name} compiles code that will do, when it runs, what the compiler would have done on meeting the name. For a
+syntax word, that is its action. For an immediate word, that is to run it. For any other word, that is to compile a call to it. It is meant for use in
+immediate words. Running such code when nothing is being compiled is an error.
+
+\noindent See also \code{literal}, \code{parse-name} and \code{evaluate} in Section~\ref{sec:compiling}.

@@ -1,0 +1,78 @@
+\ lib.fr - words written in the language itself.  Built into the library.
+
+: min { a b -- m }  a b < if a else b then ;
+: max { a b -- m }  a b > if a else b then ;
+: space  " " print ;
+
+\ Raise the message as an error unless ok is true.
+: assert { ok message -- }  ok 0= if message throw then ;
+
+\ ---- arrays and the words applied to them ----
+
+: each { list word }
+    0 list len for i  list i at word execute  next ;
+
+: map { list word | out -- out }
+    [ ] -> out
+    0 list len for i  list i at word execute out push  next
+    out ;
+
+: filter { list word | out x -- out }
+    [ ] -> out
+    0 list len for i
+        list i at -> x
+        x word execute if x out push then
+    next
+    out ;
+
+: reduce { list value word -- value }
+    0 list len for i  value list i at word execute -> value  next
+    value ;
+
+: sum { list -- n }  list 0 ' + reduce ;
+
+: range { from to | out -- out }
+    [ ] -> out
+    from to for i  i out push  next
+    out ;
+
+: reverse { list | out n -- out }
+    list type "array" = "reverse needs an array" assert
+    [ ] -> out  list len -> n
+    0 n for i  list n 1 - i - at out push  next
+    out ;
+
+\ less: a b -- flag, true if a goes before b.  Equal elements keep their order.
+: sort-by { list less | n a b i j out -- out }
+    list len -> n
+    n 2 < if list copy exit then
+    list 0 n 2 / slice less sort-by -> a
+    list n 2 / n slice less sort-by -> b
+    [ ] -> out  0 -> i  0 -> j
+    begin  i a len <  j b len <  and  while
+        b j at a i at less execute
+        if    b j at out push  j 1 + -> j
+        else  a i at out push  i 1 + -> i
+        then
+    repeat
+    out  a i a len slice &  b j b len slice & ;
+
+\ ---- text ----
+
+\ The lines of a text, without line ends.
+: lines { text | list n -- list }
+    text "\x0d\n" "\n" replace "\n" split -> list
+    list len 1 - -> n
+    list n at "" = if list pop drop then
+    list ;
+
+\ ---- namespaces ----
+
+\ Print the name, the number of words and the memory of each namespace.
+: namespaces { | list i -- }
+    namespace-list -> list
+    0 list len for i
+        list i at 0 at 20 pad-right print
+        list i at 1 at str 7 pad-left print " words" print
+        list i at 2 at str 12 pad-left print " bytes" print cr
+    next ;

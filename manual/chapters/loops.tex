@@ -1,0 +1,139 @@
+\chapter{Loops}
+
+\section{Counting}
+
+\code{for}\index{for@\code{for}} counts from a first number up to a limit. Its counter has a name, which you
+choose:
+
+\begin{source}
+0 5 for i  i .  next    \ => 0 1 2 3 4
+\end{source}
+
+The limit itself is not included, so the loop runs 5 times. This may seem odd at
+first, but it fits the way positions are numbered in strings and arrays, and
+\code{0 n for} always runs \code{n} times.
+
+If the first number is not less than the limit, the loop does not run at all.
+
+Inside a word:
+
+\begin{source}
+: sum-to { n | total -- total }
+    0 -> total
+    1 n 1 + for i  total i + -> total  next
+    total ;
+
+100 sum-to .            \ => 5050
+\end{source}
+
+The counter is a local variable that exists only between \code{for} and \code{next}. It need
+not be declared. Loops can be nested, each with its own counter:
+
+\begin{source}
+: table { n -- }
+    1 n 1 + for row
+        1 n 1 + for col
+            row col * str 4 pad-left print
+        next
+        cr
+    next ;
+
+3 table
+\ =>    1   2   3
+\ =>    2   4   6
+\ =>    3   6   9
+\end{source}
+
+\code{for} always counts up by one. To count down or in larger steps, work out the
+value you want from the counter:
+
+\begin{source}
+0 5 for i  10 i 2 * - .  next   \ => 10 8 6 4 2
+\end{source}
+
+\section{Repeating while something is true}
+
+When the number of turns is not known in advance, use \code{begin}, \code{while} and \code{repeat}:\index{while@\code{while}}
+
+\begin{source}
+: countdown { n -- }
+    begin  n 0 >  while
+        n .
+        n 1 - -> n
+    repeat
+    "Go!" print cr ;
+
+3 countdown             \ => 3 2 1 Go!
+\end{source}
+
+The words between \code{begin} and \code{while} work out a condition. While it is true, the
+part up to \code{repeat} runs, and then everything starts again from \code{begin}. When it is
+false, the loop ends.
+
+\section{Repeating until something is true}
+
+With \code{until}\index{until@\code{until}} the test is at the end, so the loop always runs at least once:
+
+\begin{source}
+\ How many times can n be halved before it reaches zero?
+: halvings { n | count -- count }
+    0 -> count
+    begin
+        n 2 / -> n
+        count 1 + -> count
+    n 0 = until
+    count ;
+
+100 halvings .          \ => 7
+\end{source}
+
+\section{Leaving from the middle}
+
+\code{begin} and \code{again} repeat forever. The way out is \code{exit}, which leaves the whole
+word:\index{again@\code{again}}
+
+\begin{source}
+\ The first power of b that is greater than n.
+: power-above { n b | p -- p }
+    1 -> p
+    begin
+        p n > if p exit then
+        p b * -> p
+    again ;
+
+1000 2 power-above .    \ => 1024
+\end{source}
+
+\code{exit} works from inside any loop. It is often the simplest way to search:
+
+\begin{source}
+\ The smallest divisor of n above 1.
+: smallest-divisor { n -- d }
+    2 n for d
+        n d mod 0= if d exit then
+    next
+    n ;
+
+91 smallest-divisor .   \ => 7
+97 smallest-divisor .   \ => 97
+\end{source}
+
+\section{At the prompt}
+
+Loops and decisions work at the prompt too, even over several lines. Until the
+structure is complete, the prompt changes to three dots:
+
+\begin{session}
+> 0 3 for i
+...   i i * .
+... next
+0 1 4  ok
+\end{session}
+
+\begin{exercises}
+\item Print the numbers from 1 to 20, but \q{fizz} in place of multiples of 3,
+  \q{buzz} in place of multiples of 5, and \q{fizzbuzz} for multiples of both.
+\item Define \code{gcd}, with stack effect \code{a b -{}- g}, for the greatest common divisor. While
+  \code{b} is not zero, replace \code{a} by \code{b}, and \code{b} by the remainder of \code{a} divided by \code{b}.
+\item Define \code{prime?}, with stack effect \code{n -{}- f}.
+\end{exercises}

@@ -1,0 +1,326 @@
+\chapter{Answers to the exercises}
+\label{app:answers}
+
+There is usually more than one good answer. These are examples.
+
+\section*{Getting started}\markright{Getting started}
+
+1.1. The word \code{.} shows the quotation marks, and prints a space afterward.
+
+1.2. You get the message \code{in .: stack underflow}.
+
+\section*{The stack}\markright{The stack}
+
+\begin{source}
+\ 2.1
+7 2 - 3 * .             \ => 15
+7 2 3 * - .             \ => 1
+1 2 + 3 4 + * 5 - .     \ => 16
+
+\ 2.2
+1 2 3 swap rot .s       \ => <3> 3 2 1
+\end{source}
+
+\section*{Defining words}\markright{Defining words}
+
+\begin{source}
+\ 3.1
+: cube { n -- n }  n n * n * ;
+3 cube .                \ => 27
+
+\ 3.2
+: celsius { f -- c }  f 32 - 5 * 9 / ;
+100 celsius .           \ => 37
+100.0 celsius .         \ => 37.77777777777778
+
+\ 3.3
+: min-max { a b -- low high }  a b min  a b max ;
+9 4 min-max .s          \ => <2> 4 9
+\end{source}
+
+In 3.2, all the numbers in \code{100 celsius} are integers, so the division drops the
+fraction. With \code{100.0} the whole calculation is done with floats.
+
+\section*{Numbers and other values}\markright{Numbers and other values}
+
+\begin{source}
+\ 4.1
+: even? { n -- f }  n 2 mod 0= ;
+6 even? .  7 even? .    \ => -1 0
+
+\ 4.2
+: hours { m -- hours minutes }  m 60 /  m 60 mod ;
+135 hours .s clear      \ => <2> 2 15
+
+\ 4.3
+: round-to { x step -- y }  x step / round step * ;
+7.3 0.5 round-to .      \ => 7.5
+\end{source}
+
+\section*{Decisions}\markright{Decisions}
+
+\begin{source}
+\ 5.1
+: sign { n -- s }
+    n 0 < if -1 else
+    n 0 > if 1 else
+        0
+    then then ;
+-8 sign .  0 sign .  3 sign .           \ => -1 0 1
+
+\ 5.2
+: leap? { year -- f }
+    year 400 mod 0= if -1 exit then
+    year 100 mod 0= if 0 exit then
+    year 4 mod 0= ;
+2024 leap? .  1900 leap? .  2000 leap? .        \ => -1 0 -1
+
+\ 5.3
+: middle { a b c -- m }  a b min  a b max c min  max ;
+3 9 5 middle .  9 5 3 middle .          \ => 5 5
+\end{source}
+
+\section*{Loops}\markright{Loops}
+
+\begin{source}
+\ 6.1
+: fizzbuzz { n -- }
+    n 15 mod 0= if "fizzbuzz" else
+    n 3 mod 0= if "fizz" else
+    n 5 mod 0= if "buzz" else
+        n
+    then then then print space ;
+1 21 for i  i fizzbuzz  next
+\ => 1 2 fizz 4 buzz fizz 7 8 fizz buzz 11 fizz 13 14 fizzbuzz
+\ => 16 17 fizz 19 buzz
+
+\ 6.2
+: gcd { a b | t -- g }
+    begin b 0 <> while
+        a b mod -> t
+        b -> a
+        t -> b
+    repeat
+    a ;
+48 36 gcd .             \ => 12
+
+\ 6.3
+: prime? { n | d -- f }
+    n 2 < if 0 exit then
+    2 -> d
+    begin d d * n <= while
+        n d mod 0= if 0 exit then
+        d 1 + -> d
+    repeat
+    -1 ;
+97 prime? .  91 prime? .  1 prime? .    \ => -1 0 0
+\end{source}
+
+\section*{Strings}\markright{Strings}
+
+\begin{source}
+\ 7.1
+: repeated { s n | parts -- s }
+    [ ] -> parts
+    0 n for i  s parts push  next
+    parts "" join ;
+"ab" 3 repeated .               \ => "ababab"
+
+\ 7.2
+: initials { name | parts -- s }
+    name " " split -> parts
+    [ 0 parts len for i  parts i at 0 1 slice  next ] "" join ;
+"Grace Brewster Hopper" initials .      \ => "GBH"
+
+\ 7.3
+: backwards { s -- s }  s chars reverse "" join ;
+"stressed" backwards .          \ => "desserts"
+
+\ 7.4
+: palindrome? { s -- f }
+    s lower " " "" replace -> s
+    s s backwards = ;
+"Never odd or even" palindrome? .       \ => -1
+"Not one" palindrome? .                 \ => 0
+\end{source}
+
+\section*{Arrays}\markright{Arrays}
+
+\begin{source}
+\ 8.1
+: largest { list | best -- best }
+    list 0 at -> best
+    1 list len for i  best list i at max -> best  next
+    best ;
+[ 3 9 4 ] largest .             \ => 9
+
+\ 8.2
+: swap-items { list i j | t -- }
+    list i at -> t
+    list j at list i put
+    t list j put ;
+[ "a" "b" "c" ] dup 0 2 swap-items .    \ => [ "c" "b" "a" ]
+
+\ 8.3
+: same? { a b -- f }
+    a len b len <> if 0 exit then
+    0 a len for i
+        a i at b i at <> if 0 exit then
+    next
+    -1 ;
+[ 1 2 ] [ 1 2 ] same? .  [ 1 2 ] [ 1 3 ] same? .        \ => -1 0
+
+\ 8.4
+: transpose { rows -- columns }
+    [ 0 rows 0 at len for c
+        [ 0 rows len for r  rows r at c at  next ]
+    next ] ;
+[ [ 1 2 3 ] [ 4 5 6 ] ] transpose .     \ => [ [ 1 4 ] [ 2 5 ] [ 3 6 ] ]
+\end{source}
+
+\section*{Global variables}\markright{Global variables}
+
+\begin{source}
+\ 9.1
+[ ] var undo-list
+: push-undo { s -- }  s undo-list push ;
+: pop-undo { -- s }
+    undo-list len 0 = if nil else undo-list pop then ;
+"cut" push-undo  "paste" push-undo
+pop-undo .  pop-undo .  pop-undo .      \ => "paste" "cut" nil
+
+\ 9.2
+0 var last-id
+: next-id { -- n }  last-id 1 + -> last-id  last-id ;
+next-id .  next-id .            \ => 1 2
+\end{source}
+
+\section*{Words as values}\markright{Words as values}
+
+\begin{source}
+\ 10.1
+: all? { list test -- f }
+    0 list len for i
+        list i at test execute 0= if 0 exit then
+    next
+    -1 ;
+: positive? { n -- f }  n 0 > ;
+[ 1 2 ] ' positive? all? .  [ 1 -2 ] ' positive? all? .         \ => -1 0
+
+\ 10.2
+[ 1 2 3 ] ' str map ", " join print cr  \ => 1, 2, 3
+
+\ 10.3
+: compose { x first second -- y }  x first execute second execute ;
+9 ' sqrt ' int compose .        \ => 3
+
+\ 10.4
+: longer { a b -- s }  b len a len > if b else a then ;
+[ "fig" "banana" "apple" ] "" ' longer reduce .         \ => "banana"
+\end{source}
+
+\section*{Errors}\markright{Errors}
+
+\begin{source}
+\ 11.1
+: safe-num { s | n -- n }
+    s num -> n
+    n nil <> "not a number: " s & assert
+    n ;
+"12" safe-num .                 \ => 12
+"x1" ' safe-num catch print drop cr     \ => not a number: x1
+
+\ 11.2
+: or-else { x word default | y err -- y }
+    x word catch -> err -> y
+    err if default else y then ;
+"12" ' safe-num 0 or-else .     \ => 12
+"??" ' safe-num 0 or-else .     \ => 0
+
+\ 11.3
+: attempts { word n -- f }
+    0 n for i
+        word catch 0= if -1 exit then
+    next
+    0 ;
+0 var tries
+: third-time-lucky { -- }
+    tries 1 + -> tries
+    tries 3 = "not yet" assert ;
+' third-time-lucky 2 attempts .         \ => 0
+' third-time-lucky 2 attempts .         \ => -1
+\end{source}
+
+In 11.1, note that both the condition and the message are worked out before \code{assert}
+runs. In 11.2, the word must be declared with one parameter and one result, so
+that the stack is the same whether or not it fails.
+
+\section*{Files, input and scripts}\markright{Files, input and scripts}
+
+The two scripts expect the name of the file as an argument. As words they can be tried directly:
+
+\begin{source}
+\ 12.1   in a script, end with:  args 0 at show-counts
+: show-counts { name | text -- }
+    name read-file -> text
+    text lines len .
+    text "\n" " " replace " " split ' len filter len .
+    text len . cr ;
+
+"one two\nthree\n" "t.txt" write-file
+"t.txt" show-counts             \ => 2 3 14
+
+\ 12.2   in a script, end with:  args 0 at args 1 at search
+: search { name wanted | list -- }
+    name read-file lines -> list
+    0 list len for i
+        list i at wanted find nil <> if
+            i 1 + print ": " print list i at print cr
+        then
+    next ;
+"t.txt" "thr" search            \ => 2: three
+\end{source}
+
+In 12.2 the result of \code{find} is compared with \code{nil}. It would be a mistake to use it directly as
+a condition, because a match at the start of the line is position 0, which is false.
+
+\section*{Namespaces}\markright{Namespaces}
+
+\begin{source}
+\ 13.1
+namespace counter
+0 var count
+: reset  0 -> count ; public
+: bump  count 1 + -> count ; public
+: value { -- n }  count ; public
+
+namespace main
+counter:reset counter:bump counter:bump
+counter:value .                 \ => 2
+
+\ 13.2
+namespace mine
+: max { a b -- c }
+    a nil = if b exit then
+    b nil = if a exit then
+    a b forthright:max ;
+nil 3 max .  7 nil max .  4 5 max .     \ => 3 7 5
+\end{source}
+
+\section*{Extending the language}\markright{Extending the language}
+
+\begin{source}
+\ 14.1
+: dec { | name -- }
+    parse-name -> name
+    name " 1 - -> " & name & evaluate ; immediate
+: demo { x -- }  dec x  x . ;
+5 demo                          \ => 4
+
+\ 14.2
+: times  0 postpone literal postpone swap postpone for ; immediate
+: hello  3 times i  i .  next ;
+hello                           \ => 0 1 2
+\end{source}
+
+The name \code{-{}-} is not allowed for a word, because it has a meaning in declarations.
