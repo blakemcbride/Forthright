@@ -206,6 +206,30 @@ checked completely first, so if anything is wrong with it, nothing is changed. T
 The file holds compiled code, so it belongs to one version of Forthright. A newer version may refuse it, with a message that says so. For
 keeping work over the years, use the text form.
 
+\subsection*{Finding what you saved}
+
+\code{saved-namespaces} lists the files in a directory that were made by \code{save-namespace}, and \code{saved-workspaces} those made by
+\code{save-all}. Both show the size, the file, and the namespaces in it:
+
+\begin{source}
+namespace geometry
+: square { n -- n }  n n * ; public
+namespace main
+
+"geometry" "geometry.fr" save-namespace
+"work.img" save-all
+
+"." saved-namespaces
+\ =>          110  geometry.fr   geometry
+"." saved-workspaces
+\ =>          190  work.img      main geometry
+\end{source}
+
+Files are recognized by how they start, not by their names, so you can call them what you like. A text file is
+no longer listed if you remove its first line.
+
+To rename or delete a saved file, use \code{rename-file} and \code{delete-file}, as for any other.
+
 \begin{exercises}
 \item Make a namespace \code{counter} with public words \code{reset}, \code{bump} and \code{value}, and a private
   variable to hold the count.

@@ -325,6 +325,15 @@ void  vm_space_sweep(VM *vm);
 int   vm_space_busy(VM *vm, const char *what);  /* error if compiling */
 extern const Prim vm_space_prims[], vm_image_prims[];
 
+/* The first line of a file made by save-namespace, around the name. */
+#define SAVED_BEFORE "\\ The namespace "
+#define SAVED_AFTER  ", written by save-namespace."
+size_t vm_image_spaces(const char *b, size_t n, const char **name, size_t *len, size_t at);
+
+/* dir.c */
+int   vm_path_exists(const char *path);
+extern const Prim vm_dir_prims[];
+
 /* doc.c */
 int   vm_doc_line(VM *vm);
 extern const Prim vm_doc_prims[];

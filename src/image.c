@@ -215,6 +215,44 @@ static int p_save_all(VM *vm)           /* file save-all */
     return rc ? -1 : vm_drop(vm, 1);
 }
 
+static uint32_t number_at(const char *b)
+{
+    const unsigned char *p = (const unsigned char *)b;
+    return p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
+}
+
+/* Go through the namespaces named at the start of a file, of which b holds the
+   first n bytes.  Call it with at = 0, then with what it returned last; each
+   call gives a name, until the result is 1.  It is 0 if this is no such file. */
+size_t vm_image_spaces(const char *b, size_t n, const char **name, size_t *len, size_t at)
+{
+    size_t head = strlen(MAGIC) + 16;
+    if (n < head || memcmp(b, MAGIC, strlen(MAGIC)) != 0)
+        return 0;
+    if (!name || number_at(b + strlen(MAGIC)) != IMAGE_VERSION)
+        return 1;
+    /* The place in the file and the end of the list follow from walking it. */
+    {
+        uint32_t i, count = number_at(b + head - 4);
+        size_t p = head;
+        for (i = 0; i < count; i++) {
+            size_t k;
+            if (n - p < 4)
+                return 1;
+            k = number_at(b + p);
+            if (n - p - 4 <= k)
+                return 1;
+            if (p >= at && i != NS_BUILTIN && !b[p + 4 + k]) {
+                *name = b + p + 4;
+                *len = k;
+                return p + 5 + k;
+            }
+            p += 5 + k;
+        }
+    }
+    return 1;
+}
+
 /* ---- reading -------------------------------------------------------------------- */
 
 typedef struct {

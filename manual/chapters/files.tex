@@ -42,7 +42,40 @@ If a file cannot be opened, the message says why. Use \code{file-exists?} to loo
 \ => cannot open no-such-file: No such file or directory
 \end{source}
 
-\code{delete-file} removes a file.
+\code{delete-file} removes a file, and \code{rename-file} gives it another name. The old name comes first:
+
+\begin{source}
+"Tea\n" "list.txt" write-file
+"list.txt" "shopping.txt" rename-file
+"shopping.txt" read-file print          \ => Tea
+"shopping.txt" delete-file
+\end{source}
+
+\code{rename-file} never replaces a file. If the new name is taken, it is an error. There is no way to get back a file that
+was deleted.
+
+\section{Looking in a directory}
+
+\code{files} lists a directory, with the size of each file. The name \code{\textquotedbl{}.\textquotedbl{}} means the current directory:\index{directories}
+
+\begin{source}
+"Tea\n" "list.txt" write-file
+"Buy more tea.\n" "notes.txt" write-file
+
+"." files
+\ =>            4  list.txt
+\ =>           14  notes.txt
+"." file-list .                 \ => [ "list.txt" "notes.txt" ]
+\end{source}
+
+\code{file-list} gives the names as an array, for use in a program. In both, the name of a directory ends in \code{/}. To find the files
+that end in \code{.txt}, for example:
+
+\begin{source}
+"" "a.txt" write-file  "" "b.fr" write-file
+: text? { name -- f }  name ".txt" ends? ;
+"." file-list ' text? filter .  \ => [ "a.txt" ]
+\end{source}
 
 \section{Reading from the keyboard}
 

@@ -11,7 +11,8 @@ manual, and `manual/` has the full one in LaTeX (`make manual`, `make manual-che
   prompt, a one-pass compiler, and an implementation one person can understand.
 - Named parameters and local variables that hold a value of any type.
 - Integers, floats and strings as ordinary values, with one `+` for numbers.
-- Standard C11 only: no compiler extensions, no assembly, no native code
+- Standard C11 only, except that `dir.c` uses POSIX to list directories and can be
+  switched off: no compiler extensions, no assembly, no native code
   generation.
 - Mistakes give a clear error message, not a crash.
 
@@ -171,6 +172,7 @@ code, as in Forth. `defer` gives a word that can be pointed elsewhere later.
 | `dict.c` | word table |
 | `space.c` | listing, erasing and saving namespaces |
 | `image.c` | the binary file |
+| `dir.c` | listing directories |
 | `doc.c` | kept comments and `help` |
 | `prims.c` | math, logic and I/O primitives |
 | `data.c` | strings and arrays |
@@ -450,6 +452,8 @@ stay with a word or global.
   code that the interpreter would trust, then changes everything at once.
   `IMAGE_VERSION` in `image.c` must go up when the instructions change.
 - Loading replaces the namespaces in the file and leaves others alone.
+- Saved files are recognized by how they start, not by name. `rename-file` never
+  replaces a file, whatever the system would do.
 - `\\` is a comment that is kept. It belongs to the word being defined or the last
   one defined, the same rule as `public`.
 

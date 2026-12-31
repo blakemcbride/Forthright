@@ -339,7 +339,32 @@ True if the file can be opened for reading.
 
 % word: delete-file
 \entry{delete-file}{name -{}-}\index{delete-file@\code{delete-file}}%
-Deletes a file.
+Deletes a file. On most systems, it also deletes an empty directory.
+
+% word: rename-file
+\entry{rename-file}{old new -{}-}\index{rename-file@\code{rename-file}}%
+Renames a file or directory. It is an error if something with the new name exists. The new name may be in another directory, if the system allows it.
+
+% word: files
+\entry{files}{dir -{}-}\index{files@\code{files}}%
+Prints the size and name of everything in a directory, in order of name. The name of a directory ends in \code{/}, and it has no size.
+
+% word: file-list
+\entry{file-list}{dir -{}- array}\index{file-list@\code{file-list}}%
+The names in a directory, in order. Those of directories end in \code{/}.
+
+% word: saved-namespaces
+\entry{saved-namespaces}{dir -{}-}\index{saved-namespaces@\code{saved-namespaces}}%
+Prints the size, name and namespace of each file in a directory that \code{save-namespace} made.
+
+% word: saved-workspaces
+\entry{saved-workspaces}{dir -{}-}\index{saved-workspaces@\code{saved-workspaces}}%
+Prints the size, name and namespaces of each file in a directory that \code{save-all} made.
+
+% word: file-info
+\entry{file-info}{name -{}- array}\index{file-info@\code{file-info}}%
+What a file is: \code{[ kind namespaces bytes ]}. The kind is \code{\textquotedbl{}namespace\textquotedbl{}} or \code{\textquotedbl{}workspace\textquotedbl{}} for a file made by \code{save-namespace} or \code{save-all}, \code{\textquotedbl{}directory\textquotedbl{}},
+\code{\textquotedbl{}file\textquotedbl{}} for any other file, or \code{\textquotedbl{}other\textquotedbl{}} for such things as devices. The second element is an array of the names of the namespaces in it. The size is \code{nil} if it has none.
 
 % word: include
 \entry{include}{name -{}-}\index{include@\code{include}}%

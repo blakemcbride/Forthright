@@ -3,7 +3,7 @@
 
 Forthright can be built into a C program as its scripting or configuration
 language.\index{C interface} The interface is one header, \code{forthright.h}, and one library, \code{libforthright.a}. The library needs only the
-standard C library.
+standard C library, and POSIX to list directories.
 
 \begin{display}
 cc -Isrc -o myprogram myprogram.c libforthright.a -lm

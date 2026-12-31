@@ -2,7 +2,7 @@
 \label{ch:inside}
 
 You do not need this chapter to use Forthright. It is for the curious, and for
-anyone who wants to change it. The whole system is about 6,000 lines, and it is meant to be read.
+anyone who wants to change it. The whole system is about 6,300 lines, and it is meant to be read.
 
 \section{The parts}
 
@@ -16,6 +16,7 @@ File & Contents \\
 \code{dict.c} & the dictionary and namespaces \\
 \code{space.c} & listing, erasing and saving namespaces \\
 \code{image.c} & the binary file \\
+\code{dir.c} & directories \\
 \code{doc.c} & comments that are kept \\
 \code{compile.c} & from source text to instructions \\
 \code{run.c} & the interpreter, errors and traces \\
@@ -56,7 +57,8 @@ A table with each word records which source line its code came from. It is used 
 \section{The interpreter}
 
 The interpreter is a loop around a C \code{switch}. Many Forth systems are faster because they generate machine code, or
-use extensions of a particular compiler. Forthright is Standard C throughout, so it runs wherever there is a C compiler.
+use extensions of a particular compiler. Forthright is Standard C, so it runs wherever there is a C compiler. The one exception is \code{dir.c}: Standard C cannot list a directory, so
+that file uses POSIX. It can be compiled with \code{NO\_DIRECTORIES} defined, and then only the words that list directories are missing.
 
 Safety costs little. For arithmetic, one test checks that both values are integers. Room on the stack is checked once on
 entry to a word and at each jump, rather than at each instruction.

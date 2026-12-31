@@ -373,3 +373,21 @@ namespace old : x 1 ; public namespace main : u old:x ; "old" erase-namespace "@
 "junk" "@T/i" write-file : f 5 ; "@T/i" ' load-all catch print drop f . => @T/i was not made by save-all, or it is damaged5
 "@T/i" save-all "@T/i" read-file dup len 1 - 0 swap slice "@T/i" write-file "@T/i" load-all => -:1: @T/i was not made by save-all, or it is damaged
 "@T/none" load-all => -:1: cannot open @T/none: No such file or directory
+# directories and saved files (@T/d starts with only the directory sub)
+"@T/d" file-list . "x" "@T/d/b" write-file "" "@T/d/a" write-file "@T/d" file-list . => [ "sub/" ] [ "a" "b" "sub/" ]
+"-" print "@T/d" files "@T/d/" files => - 0 a 1 b sub/ 0 a 1 b sub/
+"@T/d/b" file-info . "@T/d/sub" file-info . => [ "file" [ ] 1 ] [ "directory" [ ] nil ]
+"@T/d/none" file-info => -:1: cannot open @T/d/none: No such file or directory
+"@T/d/none" files => -:1: cannot open @T/d/none: No such file or directory
+"@T/d/b" file-list => -:1: cannot open @T/d/b: Not a directory
+5 file-list => -:1: expected string but found integer
+"@T/d/b" "@T/d/c" rename-file "@T/d" file-list . => [ "a" "c" "sub/" ]
+"@T/d/a" "@T/d/c" rename-file => -:1: cannot rename @T/d/a: @T/d/c exists already
+"@T/d/none" "@T/d/x" rename-file => -:1: cannot rename @T/d/none: No such file or directory
+"@T/d/a" 5 rename-file => -:1: expected string but found integer
+"@T/d/a" delete-file "@T/d/c" delete-file "@T/d" file-list . => [ "sub/" ]
+namespace geo : f 1 ; namespace main "geo" "@T/d/any.name" save-namespace "@T/d/any.name" file-info 0 2 slice . "@T/d" saved-workspaces "@T/d/any.name" file-info 2 at "@T/d/any.name" read-file len = . => [ "namespace" [ "geo" ] ] -1
+"@T/d/any.name" "@T/d/g" rename-file "-" print "@T/d" saved-namespaces => - 72 g geo
+namespace geo : f 1 ; namespace old "old" erase-namespace namespace main "@T/d/all" save-all "@T/d/all" file-info 1 at . "@T/d" saved-namespaces => [ "main" "geo" ] 72 g geo
+"@T/d/all" file-info 2 at "@T/d/all" read-file len = . "@T/d/all" read-file 0 30 slice "@T/d/all" write-file "@T/d/all" file-info . => -1 [ "workspace" [ ] 30 ]
+"\\ The namespace , written by save-namespace." "@T/d/g" write-file "@T/d/g" file-info 0 at . "\\ The namespace x" "@T/d/g" write-file "@T/d/g" file-info 0 at . => "file" "file"

@@ -356,6 +356,7 @@ void vm_prims_install(VM *vm)
     install(vm, vm_space_prims);
     install(vm, vm_image_prims);
     install(vm, vm_doc_prims);
+    install(vm, vm_dir_prims);
     vm->words[vm_dict_find(vm, NS_BUILTIN, "literal")]->immediate = 1;
     for (i = 0; i < sizeof inlined / sizeof *inlined; i++) {
         /* The body is used when the word is reached through execute. */

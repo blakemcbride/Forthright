@@ -124,6 +124,21 @@ static int p_delete_file(VM *vm)
     return vm_drop(vm, 1);
 }
 
+/* old new rename-file.  Some systems would replace a file that has the new name;
+   here that is always an error. */
+static int p_rename_file(VM *vm)
+{
+    const char *to = vm_file_name(vm, 1), *from = to ? vm_file_name(vm, 2) : NULL;
+    if (!from)
+        return -1;
+    if (vm_path_exists(to))
+        return vm_error(vm, "cannot rename %.100s: %.100s exists already", from, to);
+    errno = 0;
+    if (rename(from, to))
+        return failed(vm, "rename", from);
+    return vm_drop(vm, 2);
+}
+
 static int p_include(VM *vm)
 {
     Cell name;
@@ -196,7 +211,7 @@ static int p_seed(VM *vm)
 const Prim vm_file_prims[] = {
     { "read-file", p_read_file }, { "write-file", p_write_file },
     { "append-file", p_append_file }, { "file-exists?", p_file_exists },
-    { "delete-file", p_delete_file }, { "include", p_include },
+    { "delete-file", p_delete_file }, { "rename-file", p_rename_file }, { "include", p_include },
     { "read-line", p_read_line }, { "time", p_time },
     { "random", p_random }, { "seed", p_seed }, { NULL, NULL }
 };

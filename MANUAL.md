@@ -328,6 +328,8 @@ At the prompt, `namespace geometry` lets you try its private words.
 | `erase-all` | ... -- | clear the whole system: every namespace and the stack |
 | `save-all` | file -- | write all of them to one portable binary file |
 | `load-all` | file -- | replace those that are in the file |
+| `saved-namespaces` | dir -- | list the files there made by `save-namespace` |
+| `saved-workspaces` | dir -- | list the files there made by `save-all` |
 
 `include` adds to a namespace that exists already; erase it first to have only
 what is in the file. A binary file belongs to one version of Forthright.
@@ -411,6 +413,10 @@ anything.
 | `write-file` `append-file` | s name -- | |
 | `file-exists?` | name -- f | |
 | `delete-file` | name -- | |
+| `rename-file` | old new -- | an error if the new name is taken |
+| `files` | dir -- | print what is in a directory; `"."` is the current one |
+| `file-list` | dir -- array | the names; those of directories end in `/` |
+| `file-info` | name -- array | `[ kind namespaces bytes ]` |
 | `include` | name -- | run a source file |
 
 ### Control and definitions

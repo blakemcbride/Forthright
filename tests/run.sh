@@ -6,6 +6,7 @@ dir=$(dirname "$0")
 pass=0 fail=0
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "${tmp:?}"' EXIT
+mkdir -p "$tmp/d/sub"
 while IFS= read -r line; do
     case $line in ''|'#'*) continue ;; esac
     src=${line%% => *}

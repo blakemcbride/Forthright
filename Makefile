@@ -3,7 +3,7 @@ CC      = gcc
 CFLAGS  = -std=c11 -pedantic -Wall -Wextra -O2
 B       = build
 
-LIB     = compile run dict space image doc prims value data api text files
+LIB     = compile run dict space image doc dir prims value data api text files
 LIBOBJ  = $(LIB:%=$(B)/%.o) $(B)/lib.o
 HEADERS = src/vm.h src/forthright.h
 

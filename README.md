@@ -26,7 +26,8 @@ what makes Forth hard to use:
 - **Automatic memory.** Strings and arrays are freed when nothing uses them.
 - **Namespaces.** Words are private unless marked `public`.
 - **Saved work.** Save a namespace as source text, or everything as one binary
-  file. Erase one namespace, or clear the whole system.
+  file. Erase one namespace, or clear the whole system. List,
+  rename and delete the saved files from the prompt.
 - **Built-in help.** A comment that starts with `\\` stays with its word, and
   `help name` shows it.
 
@@ -47,7 +48,9 @@ make test
 This makes the program `forthright` and the library `libforthright.a`. To use
 another compiler: `make CC=clang B=build-clang test`.
 
-It is developed and tested on Linux with GCC and Clang. The source uses no
+It is developed and tested on Linux with GCC and Clang. Listing directories needs
+POSIX; if a system lacks it, add `-DNO_DIRECTORIES` to `CFLAGS`, and everything
+else works. The source uses no
 compiler extensions and generates no machine code, so it should build elsewhere,
 but that has not been tried.
 

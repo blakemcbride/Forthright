@@ -46,9 +46,9 @@ With a word & \code{each} \code{map} \code{filter} \code{reduce} \code{execute} 
 Strings & \code{split} \code{join} \code{replace} \code{starts?} \code{ends?} \code{trim} \code{upper} \code{lower} \code{pad-left} \code{pad-right} \code{lines} \code{chars} \code{chr} \\[3pt]
 Conversion & \code{str} \code{num} \code{type} \\[3pt]
 Output & \code{.} \code{print} \code{cr} \code{space} \code{emit} \\[3pt]
-Input, files & \code{read-line} \code{read-file} \code{write-file} \code{append-file} \code{file-exists?} \code{delete-file} \code{include} \\[3pt]
+Input, files & \code{read-line} \code{read-file} \code{write-file} \code{append-file} \code{file-exists?} \code{delete-file} \code{rename-file} \code{files} \code{file-list} \code{file-info} \code{include} \\[3pt]
 Errors & \code{catch} \code{throw} \code{assert} \\[3pt]
-Namespaces & \code{namespaces} \code{namespace-list} \code{erase-namespace} \code{erase-all} \code{save-namespace} \code{save-all} \code{load-all} \\[3pt]
+Namespaces & \code{namespaces} \code{namespace-list} \code{erase-namespace} \code{erase-all} \code{save-namespace} \code{save-all} \code{load-all} \code{saved-namespaces} \code{saved-workspaces} \\[3pt]
 Compiling & \code{immediate} \code{postpone} \code{literal} \code{parse-name} \code{evaluate} \\[3pt]
 System & \code{help} \code{doc} \code{words} \code{clock} \code{time} \code{args} \code{bye} \code{halt} \\
 \end{longtable}
@@ -62,6 +62,6 @@ x array i put               string old new replace
 x array push                array start word reduce
 array i at                  array word map
 text name write-file        array separator join
-name file save-namespace
+name file save-namespace    old new rename-file
 value digits fixed          text width pad-left
 \end{display}

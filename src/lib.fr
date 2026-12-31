@@ -76,3 +76,38 @@
         list i at 1 at str 7 pad-left print " words" print
         list i at 2 at str 12 pad-left print " bytes" print cr
     next ;
+
+\ ---- directories ----
+
+: file-list { dir -- list }  dir (file-list) sort ;
+
+\ The file-info of a file in a directory, or nil if it cannot be had.
+: (info) { dir name | info err -- info }
+    dir "/" ends? if dir name & else dir "/" & name & then
+    ' file-info catch -> err -> info
+    err if nil else info then ;
+
+\ Print the size and name of everything in a directory.
+: files { dir | list info n -- }
+    dir file-list -> list
+    0 list len for i
+        dir list i at (info) -> info
+        info if info 2 at else nil then -> n
+        n nil = if "" else n str then 12 pad-left print
+        "  " print  list i at print cr
+    next ;
+
+\ Print the size, name and namespaces of each file of one kind.
+: (saved) { dir kind | list info -- }
+    dir file-list -> list
+    0 list len for i
+        dir list i at (info) -> info
+        info if info 0 at kind = if
+            info 2 at str 12 pad-left print
+            "  " print  list i at 28 pad-right print
+            "  " print  info 1 at " " join print cr
+        then then
+    next ;
+
+: saved-namespaces { dir -- }  dir "namespace" (saved) ;
+: saved-workspaces { dir -- }  dir "workspace" (saved) ;

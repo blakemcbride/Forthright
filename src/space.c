@@ -552,9 +552,9 @@ static int write_space(Saver *s)
     size_t i, j, waiting = 0, *when = vm_xrealloc(NULL, vm->nwords * sizeof *when);
     int rc = -1;
 
-    vm_buf_text(b, "\\ The namespace ");
+    vm_buf_text(b, SAVED_BEFORE);
     vm_buf_text(b, vm->spaces[s->ns].name);
-    vm_buf_text(b, ", written by save-namespace.\n");
+    vm_buf_text(b, SAVED_AFTER "\n");
     write_needs(s);
     vm_buf_text(b, "\nnamespace ");
     vm_buf_text(b, vm->spaces[s->ns].name);
