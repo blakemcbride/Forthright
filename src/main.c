@@ -68,8 +68,8 @@ static int args(VM *vm)
     return vm_make_array(vm, n);
 }
 
-/* Read a line of any length; NULL at end of input. */
-static char *read_line(void)
+/* Read a line of any length, with its length in *len; NULL at end of input. */
+static char *read_line(size_t *len)
 {
     size_t n = 0, cap = 128;
     char *b = vm_xrealloc(NULL, cap);
@@ -86,12 +86,23 @@ static char *read_line(void)
         return NULL;
     }
     b[n] = 0;
+    *len = n;
     return b;
+}
+
+/* A zero byte would hide the rest of the line.  Like any error, it empties the stack
+   and gives up an unfinished definition. */
+static int zero_byte(VM *vm)
+{
+    vm_finish(vm);
+    vm_drop(vm, vm_depth(vm));
+    return vm_error(vm, "the line has a zero byte in it");
 }
 
 static void interact(VM *vm)
 {
     char *s;
+    size_t n;
     for (;;) {
         if (vm_pending(vm))
             fputs("... ", stdout);
@@ -100,10 +111,10 @@ static void interact(VM *vm)
         else
             printf("%s> ", vm_namespace(vm));
         fflush(stdout);
-        s = read_line();
+        s = read_line(&n);
         if (!s)
             break;
-        if (vm_eval(vm, s)) {
+        if (strlen(s) != n ? zero_byte(vm) : vm_eval(vm, s)) {
             vm_report(vm, stdout);
             vm->line++;         /* the failed line was not counted */
         } else if (!vm_pending(vm))

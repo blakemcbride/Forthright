@@ -48,6 +48,13 @@ else
     fail=$((fail + 1))
     echo "FAIL: zero byte: $got"
 fi
+got=$(printf '5\n: f\n1 .\0 2 .\n.s\n' | "$forthright" 2>&1 | tr '\n' ' ')
+if [ "$got" = '>  ok > ... the line has a zero byte in it > <0>  ok >  ' ]; then
+    pass=$((pass + 1))
+else
+    fail=$((fail + 1))
+    echo "FAIL: zero byte at the prompt: $got"
+fi
 # A link that leads nowhere is still in the way of a new name.  Wine hides
 # such a Unix link from programs, so tests/wine.sh sets NO_LINKS.
 if [ -z "$NO_LINKS" ] && ln -s nowhere "$tmp/link" 2>/dev/null && [ -L "$tmp/link" ] && echo 1 > "$tmp/file"; then
