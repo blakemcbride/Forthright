@@ -31,6 +31,16 @@ else
     fail=$((fail + 1))
     echo "FAIL: script: $got"
 fi
+# The version is the same everywhere.
+v=$(sed -n 's/^#define FORTHRIGHT_VERSION "\(.*\)"$/\1/p' "$dir/../src/forthright.h")
+if [ -n "$v" ] && [ "$("$forthright" --version)" = "Forthright $v" ] &&
+   grep -qF "Forthright version $v." "$dir/../manual/forthright.tex" &&
+   grep -qF "name=\"Forthright\" version=\"$v.0.0\"" "$dir/../windows/forthright.manifest"; then
+    pass=$((pass + 1))
+else
+    fail=$((fail + 1))
+    echo "FAIL: version $v"
+fi
 # A long message is shown whole.
 got=$(echo '"" 300 pad-left "x" & throw' | "$forthright" - 2>&1 | wc -c)
 if [ "$got" -eq 307 ]; then

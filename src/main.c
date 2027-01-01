@@ -2,7 +2,8 @@
 
      forthright                  interactive
      forthright file [arg ...]   run the file; args holds the arguments
-     forthright - [arg ...]      run standard input without a prompt */
+     forthright - [arg ...]      run standard input without a prompt
+     forthright --version        show the version */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -140,8 +141,13 @@ static void interact(VM *vm)
 
 int main(int argc, char **argv)
 {
-    VM *vm = vm_new();
+    VM *vm;
     int rc = 0;
+    if (argc == 2 && strcmp(argv[1], "--version") == 0) {
+        puts("Forthright " FORTHRIGHT_VERSION);
+        finish(EXIT_SUCCESS);
+    }
+    vm = vm_new();
 #ifdef _WIN32
     SetConsoleCP(CP_UTF8);      /* strings are UTF-8 */
     SetConsoleOutputCP(CP_UTF8);

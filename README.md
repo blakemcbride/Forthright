@@ -62,6 +62,7 @@ Windows, add `-DNO_DIRECTORIES` to `CFLAGS`, and everything else works.
 | `./forthright` | starts the prompt; `bye` leaves it |
 | `./forthright file.fr a b` | runs a file with arguments |
 | `./forthright -` | runs standard input |
+| `./forthright --version` | shows the version |
 
 ## A few examples
 

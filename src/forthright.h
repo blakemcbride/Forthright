@@ -14,6 +14,8 @@
 extern "C" {
 #endif
 
+#define FORTHRIGHT_VERSION "1.0"
+
 typedef struct VM VM;
 
 /* A word written in C.  It takes its arguments from the stack and leaves its

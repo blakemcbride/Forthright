@@ -17,6 +17,7 @@ Build it with `make`. Then:
 | `./forthright` | starts the prompt; `bye` leaves it |
 | `./forthright file.fr a b` | runs a file; `args` is the array `[ "a" "b" ]` |
 | `./forthright -` | runs standard input |
+| `./forthright --version` | shows the version |
 
 A file may start with a `#!` line.
 

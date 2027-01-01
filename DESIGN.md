@@ -457,7 +457,14 @@ stay with a word or global.
 - `\\` is a comment that is kept. It belongs to the word being defined or the last
   one defined, the same rule as `public`.
 
-## 12. Possible next steps
+## 12. Version number
+
+The version is `FORTHRIGHT_VERSION` in `forthright.h`; `forthright --version` shows
+it. Each series of bug fixes raises it by one: 1.0, 1.1, 1.2. The number is also in
+`manual/forthright.tex` (rebuild the PDF) and `windows/forthright.manifest`, and
+`make test` fails if they differ. `IMAGE_VERSION` is separate.
+
+## 13. Possible next steps
 
 - A table type (look up a value by key). Today that takes a search through an
   array.
