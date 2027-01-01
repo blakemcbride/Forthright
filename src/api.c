@@ -45,8 +45,15 @@ int vm_call(VM *vm, const char *name)
     vm->c.in_def = 0;           /* a word that is not finished cannot be run */
     i = vm_lookup(vm, name);
     vm->c.in_def = in_def;
-    rc = i < 0 ? -1 : vm_run_word(vm, vm->words[i]);
-    if (rc && vm->fp == vm->frames)
+    if (i < 0)
+        rc = -1;
+    else if (vm->words[i]->prim) {
+        vm->nested++;
+        rc = vm->words[i]->prim(vm);
+        vm->nested--;
+    } else
+        rc = vm_run(vm, vm->words[i]);
+    if (rc && !vm->nested)
         vm_drop(vm, vm_depth(vm));
     return rc;
 }

@@ -26,6 +26,16 @@ static int wrap(VM *vm)
 {
     return vm_eval(vm, "1 0 /") ? vm_error(vm, "in wrap: %s", vm_message(vm)) : 0;
 }
+static int keep(VM *vm)             /* s -- n   deals with failures itself */
+{
+    const char *s = vm_get_string(vm, 1, NULL);
+    int n;
+    if (!s)
+        return -1;
+    n = (vm_eval(vm, "1 0 /") == -1) + (vm_load(vm, "build/no-such-file") == -1) + (vm_call(vm, "nosuch") == -1);
+    n += vm_depth(vm) >= 2 && strcmp(s, "kept") == 0;
+    return vm_push_int(vm, n);
+}
 static int call_back(VM *vm) { return vm_call(vm, "inner"); }
 static int eval_back(VM *vm) { return vm_eval(vm, "inner\n"); }
 static int swallow(VM *vm)
@@ -122,6 +132,9 @@ int main(void)
     }
 
     /* C calling back into the language */
+    vm_register(vm, "keep", keep);
+    CHECK(vm_push_int(vm, 5) == 0 && vm_push_string(vm, "kept", 4) == 0 && vm_call(vm, "keep") == 0 && top(vm) == 4);
+    CHECK(vm_drop(vm, vm_depth(vm)) == 0 && vm_eval(vm, "5 \"kept\" keep") == 0 && top(vm) == 4 && vm_drop(vm, vm_depth(vm)) == 0);
     vm_register(vm, "wrap", wrap);
     CHECK(vm_eval(vm, "wrap") == -1 && strcmp(vm_message(vm), "in wrap: division by zero") == 0);
     vm_register(vm, "call-back", call_back);

@@ -225,7 +225,8 @@ struct VM {
     int     scans;              /* calls of scan in progress */
     const char *src;            /* rest of the text being compiled, or NULL */
     Word   *last;               /* most recent definition, or NULL */
-    int     nested;             /* calls of vm_run in progress */
+    int     nested;             /* calls of vm_run, and of words in C by vm_call,
+                                   in progress; 0 if nothing is running */
     uint64_t random;            /* state of the generator */
     void   *data;               /* belongs to the program using the VM */
 };

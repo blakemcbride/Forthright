@@ -1048,7 +1048,7 @@ static int abandon(VM *vm)
     }
     discard_word(vm);
     vm->c.in_comment = 0;
-    if (vm->fp == vm->frames)   /* not called from a running word */
+    if (!vm->nested)            /* not called from a running word */
         vm_drop(vm, vm_depth(vm));
     return -1;
 }
@@ -1056,7 +1056,7 @@ static int abandon(VM *vm)
 int vm_eval(VM *vm, const char *source)
 {
     /* From a running word: only between definitions. */
-    if (vm->fp != vm->frames && (vm->c.word || vm_pending(vm)))
+    if (vm->nested && (vm->c.word || vm_pending(vm)))
         return vm_error(vm, "cannot evaluate while another word is being compiled");
     return scan(vm, source, 0, vm->src == NULL) ? abandon(vm) : 0;
 }
@@ -1104,7 +1104,7 @@ static int load(VM *vm, const char *path)
 int vm_load(VM *vm, const char *path)
 {
     int rc = load(vm, path);
-    if (rc && vm->fp == vm->frames)     /* not called from a running word */
+    if (rc && !vm->nested)      /* not called from a running word */
         vm_drop(vm, vm_depth(vm));
     return rc;
 }
