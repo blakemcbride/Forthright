@@ -22,6 +22,10 @@ static int count(VM *vm)            /* uses the program's own data */
     return vm_push_int(vm, ++*(int *)vm_get_data(vm));
 }
 static int refuse(VM *vm) { return vm_error(vm, "refused %d", 7); }
+static int wrap(VM *vm)
+{
+    return vm_eval(vm, "1 0 /") ? vm_error(vm, "in wrap: %s", vm_message(vm)) : 0;
+}
 static int call_back(VM *vm) { return vm_call(vm, "inner"); }
 static int eval_back(VM *vm) { return vm_eval(vm, "inner\n"); }
 static int swallow(VM *vm)
@@ -118,6 +122,8 @@ int main(void)
     }
 
     /* C calling back into the language */
+    vm_register(vm, "wrap", wrap);
+    CHECK(vm_eval(vm, "wrap") == -1 && strcmp(vm_message(vm), "in wrap: division by zero") == 0);
     vm_register(vm, "call-back", call_back);
     vm_register(vm, "eval-back", eval_back);
     vm_register(vm, "swallow", swallow);

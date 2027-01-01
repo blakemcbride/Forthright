@@ -9,10 +9,12 @@
 
 int vm_error(VM *vm, const char *fmt, ...)
 {
+    char t[sizeof vm->err];     /* the old message may be one of the arguments */
     va_list ap;
     va_start(ap, fmt);
-    vsnprintf(vm->err, sizeof vm->err, fmt, ap);
+    vsnprintf(t, sizeof t, fmt, ap);
     va_end(ap);
+    strcpy(vm->err, t);
     RELEASE(vm->thrown);
     vm->thrown.tag = T_NIL;
     vm->errline = 0;            /* the place is not known yet */
