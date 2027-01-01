@@ -1155,13 +1155,7 @@ static int p_evaluate(VM *vm)
     if (!vm_get_string(vm, 1, NULL))
         return -1;
     text = *--vm->sp;           /* keeps the text alive while it is read */
-    if (vm->nested == MAX_NESTED)
-        rc = vm_error(vm, "calls nested too deeply");
-    else {
-        vm->nested++;
-        rc = scan(vm, ((Str *)text.u.obj)->s, inner, 0);
-        vm->nested--;
-    }
+    rc = scan(vm, ((Str *)text.u.obj)->s, inner, 0);    /* counted by vm_run */
     if (!rc && (c->in_comment || (!inner && vm_pending(vm))))
         rc = vm_error(vm, "the text given to evaluate is unfinished");
     if (rc) {

@@ -218,7 +218,7 @@ immediate => -:1: immediate needs a definition before it
 : f "1 .\\n2 ." evaluate 3 . ; f => 1 2 3
 5 evaluate => -:1: expected string but found integer
 "5 0 /" var s : f s evaluate ; ' f catch . => "division by zero"
-"s evaluate" var s s evaluate => -:1: calls nested too deeply called from -:1 called from -:1 called from -:1 called from -:1 called from -:1 called from -:1 called from -:1 called from -:1 called from -:1 called from -:1 ... 36 more ... called from -:1 called from -:1 called from -:1
+"s evaluate" var s s evaluate => -:1: calls nested too deeply called from -:1 called from -:1 called from -:1 called from -:1 called from -:1 called from -:1 called from -:1 called from -:1 called from -:1 called from -:1 ... 86 more ... called from -:1 called from -:1 called from -:1
 : f immediate ; => -:1: immediate inside a definition
 # library: text
 "banana" "an" find . "banana" "x" find . "ab" "" find . "" "a" find . "aab" "ab" find . => 1 nil 0 nil 1
@@ -416,3 +416,7 @@ namespace : => -:1: : cannot be used as a name
 1e999 1e999 - var n  n 1 = . n 1 <> . 1 n < . 1 n >= . => 0 -1 0 0
 
 -9223372036854775808 abs => -:1: integer overflow in abs
+
+# Nested evaluate, up to the limit.
+: e { n } n if n 1 - "e" evaluate then ; 90 e "deep" print 200 ' e catch print => deepcalls nested too deeply
+: m "m" evaluate ; immediate\n: t ' m catch print ; immediate\n: u t ; => calls nested too deeply
