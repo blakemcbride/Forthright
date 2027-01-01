@@ -63,8 +63,8 @@ that file has one version for POSIX and one for Windows. For other systems, it c
 Safety costs little. For arithmetic, one test checks that both values are integers. Room on the stack is checked once on
 entry to a word and at each jump, rather than at each instruction.
 
-On the author's machine, five small benchmarks take between about 0.4 and 1.4 times as long as the same programs in Lua 5.4, which is also an interpreter written in portable C. To
-measure it on yours, type \code{make bench}; it needs Lua.
+On the author's machine, five small benchmarks take between about 0.3 and 1.3 times as long as the same programs in Python 3.14, whose usual version is also an interpreter written in C. To
+measure it on yours, type \code{make bench}; it needs Python 3.
 
 \section{Errors}
 

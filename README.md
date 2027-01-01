@@ -114,16 +114,17 @@ words, and add words written in C. See [`examples/embed.c`](examples/embed.c);
 
 ## Speed
 
-Forthright is an interpreter. `make bench` compares it with Lua, which must be
-installed. On one Linux machine, against Lua 5.4 (below 1 is faster than Lua):
+Forthright is an interpreter. `make bench` compares it with regular
+Python (CPython), which must be installed. On one Linux machine, against Python
+3.14 (below 1 is faster than Python):
 
-| Benchmark | Time relative to Lua |
+| Benchmark | Time relative to Python |
 |---|---|
-| recursive calls | 0.66 |
-| simple loop | 1.40 |
-| Mandelbrot set | 0.86 |
-| prime sieve | 0.98 |
-| text handling | 0.35 |
+| recursive calls | 0.41 |
+| simple loop | 0.33 |
+| Mandelbrot set | 0.40 |
+| prime sieve | 0.67 |
+| text handling | 1.32 |
 
 ## Documentation
 
