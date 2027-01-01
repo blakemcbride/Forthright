@@ -17,6 +17,6 @@ fail=0
 out=$(wine "$dir/api-test.exe" 2>/dev/null | tr -d '\r')
 echo "$out"
 case $out in *', 0 failed') ;; *) fail=1 ;; esac
-sh "$(dirname "$0")/run.sh" "$dir/forthright" || fail=1
+NO_LINKS=1 sh "$(dirname "$0")/run.sh" "$dir/forthright" || fail=1
 sh "$(dirname "$0")/manual.sh" "$dir/forthright" || fail=1
 exit $fail

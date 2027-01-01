@@ -40,8 +40,9 @@ else
     fail=$((fail + 1))
     echo "FAIL: zero byte: $got"
 fi
-# A link that leads nowhere is still in the way of a new name.
-if ln -s nowhere "$tmp/link" 2>/dev/null && [ -L "$tmp/link" ] && echo 1 > "$tmp/file"; then
+# A link that leads nowhere is still in the way of a new name.  Wine hides
+# such a Unix link from programs, so tests/wine.sh sets NO_LINKS.
+if [ -z "$NO_LINKS" ] && ln -s nowhere "$tmp/link" 2>/dev/null && [ -L "$tmp/link" ] && echo 1 > "$tmp/file"; then
     got=$(echo "\"$tmp/file\" \"$tmp/link\" rename-file" | "$forthright" - 2>&1)
     case $got in
     *'exists already') pass=$((pass + 1)) ;;
