@@ -1044,7 +1044,7 @@ int vm_finish(VM *vm)
     return abandon(vm);
 }
 
-int vm_load(VM *vm, const char *path)
+static int load(VM *vm, const char *path)
 {
     const char *file = vm->file, *text;
     int line = vm->line, rc;
@@ -1072,6 +1072,14 @@ int vm_load(VM *vm, const char *path)
         vm->last = NULL;
     }
     vm_obj_free(&s->h);
+    return rc;
+}
+
+int vm_load(VM *vm, const char *path)
+{
+    int rc = load(vm, path);
+    if (rc && vm->fp == vm->frames)     /* not called from a running word */
+        vm_drop(vm, vm_depth(vm));
     return rc;
 }
 

@@ -76,6 +76,8 @@ int main(void)
     CHECK(vm_push_int(vm, 1) == 0 && vm_push_int(vm, 0) == 0 && vm_call(vm, "/") == -1 && vm_depth(vm) == 0);
     CHECK(strcmp(report(vm), "division by zero\n") == 0);
 
+    CHECK(vm_push_int(vm, 1) == 0 && vm_load(vm, "build/no-such-file") == -1 && vm_depth(vm) == 0);
+
     /* values */
     CHECK(vm_push_float(vm, 1.5) == 0 && vm_get_float(vm, 1, &d) == 0 && d == 1.5);
     CHECK(vm_get_int(vm, 1, &i) == -1 && strstr(vm_message(vm), "expected integer but found float"));
