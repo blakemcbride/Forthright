@@ -41,11 +41,30 @@ static int arith_slow(VM *vm, int op, Cell a, Cell b, Cell *r)
     return 0;
 }
 
+/* -1, 0 or 1 as i is less than, equal to or greater than d, which is a number.
+   Making i a float could round it. */
+static int compare_mixed(int64_t i, double d)
+{
+    int64_t whole;
+    if (d >= 9223372036854775808.0)
+        return -1;
+    if (d < -9223372036854775808.0)
+        return 1;
+    whole = (int64_t)d;
+    if (i != whole)
+        return i < whole ? -1 : 1;
+    return (d < (double)whole) - (d > (double)whole);
+}
+
 /* Mixed or non-numeric comparison: 0 or 1, or -1 on error. */
 static int compare_slow(VM *vm, int op, Cell a, Cell b)
 {
     if (is_num(a) && is_num(b)) {
         double x = as_float(a), y = as_float(b);
+        if (a.tag != b.tag && x == x && y == y) {
+            x = a.tag == T_INT ? compare_mixed(a.u.i, y) : -compare_mixed(b.u.i, x);
+            y = 0;
+        }
         switch (op) {
         case B_LT: return x < y;
         case B_GT: return x > y;
