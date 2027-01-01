@@ -26,7 +26,11 @@ void vm_report(const VM *vm, FILE *f)
 {
     if (vm->errline)
         fprintf(f, "%s:%d: ", vm->errfile, vm->errline);
-    fprintf(f, "%s\n", vm->err);
+    if (vm->thrown.tag == T_STR)        /* err may have only the start of it */
+        fwrite(STR(vm->thrown)->s, 1, STR(vm->thrown)->len, f);
+    else
+        fputs(vm->err, f);
+    putc('\n', f);
     if (vm->trace->len)
         fwrite(vm->trace->s, 1, vm->trace->len, f);
 }

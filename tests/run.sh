@@ -31,6 +31,14 @@ else
     fail=$((fail + 1))
     echo "FAIL: script: $got"
 fi
+# A long message is shown whole.
+got=$(echo '"" 300 pad-left "x" & throw' | "$forthright" - 2>&1 | wc -c)
+if [ "$got" -eq 307 ]; then
+    pass=$((pass + 1))
+else
+    fail=$((fail + 1))
+    echo "FAIL: long message: $got bytes"
+fi
 # A zero byte in standard input.
 got=$(printf '1 .\n\0 2 .\n' | "$forthright" - 2>&1; echo $?)
 if [ "$got" = 'standard input is not a source file
