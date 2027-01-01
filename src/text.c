@@ -265,6 +265,17 @@ static int p_fixed(VM *vm)
     double d;
     if (with_count(vm, "fixed", 100) || vm_get_float(vm, 2, &d))
         return -1;
+    if (TOP(2).tag == T_INT) {      /* a float could not hold every integer */
+        int n = (int)TOP(1).u.i;
+        size_t len = (size_t)snprintf(b, sizeof b, "%lld", (long long)TOP(2).u.i);
+        if (n) {
+            b[len++] = '.';
+            memset(b + len, '0', (size_t)n);
+        }
+        return vm_result_text(vm, 2, b, len + (size_t)n);
+    }
+    if (d != d)                     /* some systems would print -nan */
+        return vm_result_text(vm, 2, "nan", 3);
     snprintf(b, sizeof b, "%.*f", (int)TOP(1).u.i, d);
     vm_plain_point(b);
     return vm_result_text(vm, 2, b, strlen(b));

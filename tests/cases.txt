@@ -406,3 +406,6 @@ namespace : => -:1: : cannot be used as a name
 # An error in evaluate that an immediate word catches leaves nothing open.
 : bad ": g zork ;" evaluate ; : im ' bad catch print space ; immediate\nim\n5 .\ng => unknown word zork 5 -:4: unknown word g
 : bad "-> \"s\"" evaluate ; : im ' bad catch print space ; immediate\n: f im 7 ; f . => expected a name, not a string 7
+
+# Every digit of an integer, and not-a-number.
+9007199254740993 2 fixed print space -7 0 fixed print space 0.0 0.0 / 2 fixed print => 9007199254740993.00 -7 nan
