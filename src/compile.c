@@ -763,7 +763,7 @@ static int token(VM *vm, const char *t)
     }
     c->want = W_ANY;
 
-    if (strcmp(t, ":") == 0)
+    if (strcmp(t, ":") == 0 && (want == W_ANY || want == W_FIRST))
         return c_colon(vm);
     if (!c->word) {
         if (strcmp(t, ";") == 0)
@@ -805,7 +805,7 @@ static int token(VM *vm, const char *t)
         word_out(c, (uint32_t)i);
         return 0;
     case W_HELP:                /* help can also be asked about syntax words */
-        if (find_syntax(t) >= 0)
+        if (find_syntax(t) >= 0 || strcmp(t, ":") == 0)
             return vm_error(vm, "%.40s is part of the syntax; see the manual", t);
         i = vm_lookup(vm, t);
         if (i < 0)

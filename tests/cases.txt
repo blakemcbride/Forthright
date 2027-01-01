@@ -391,3 +391,14 @@ namespace geo : f 1 ; namespace main "geo" "@T/d/any.name" save-namespace "@T/d/
 namespace geo : f 1 ; namespace old "old" erase-namespace namespace main "@T/d/all" save-all "@T/d/all" file-info 1 at . "@T/d" saved-namespaces => [ "main" "geo" ] 72 g geo
 "@T/d/all" file-info 2 at "@T/d/all" read-file len = . "@T/d/all" read-file 0 30 slice "@T/d/all" write-file "@T/d/all" file-info . => -1 [ "workspace" [ ] 30 ]
 "\\ The namespace , written by save-namespace." "@T/d/g" write-file "@T/d/g" file-info 0 at . "\\ The namespace x" "@T/d/g" write-file "@T/d/g" file-info 0 at . => "file" "file"
+
+# A colon where a name has to follow.
+help : => -:1: : is part of the syntax; see the manual
+' : f 1 ; => -:1: unknown word :
+1 var : => -:1: : cannot be used as a name
+defer : => -:1: : cannot be used as a name
+0 2 for : => -:1: : cannot be used as a name
+1 -> : => -:1: unknown word :
+namespace : => -:1: : cannot be used as a name
+: f postpone : ; => -:1: unknown word :
+: f : => -:1: : inside a definition
