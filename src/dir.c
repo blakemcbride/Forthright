@@ -177,10 +177,16 @@ static void dir_close(Dir *d)
 
 /* ---- the words ---------------------------------------------------------------- */
 
+/* A link counts even if it leads nowhere. */
 int vm_path_exists(const char *path)
 {
+#ifdef _WIN32
     int64_t size;
     return path_kind(path, &size) != P_NONE;
+#else
+    struct stat st;
+    return lstat(path, &st) == 0;
+#endif
 }
 
 static int cannot_open(VM *vm, const char *path)
