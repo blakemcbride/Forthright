@@ -149,6 +149,8 @@ static int p_abs(VM *vm)
         vm->sp[-1].u.f = fabs(d);
         return 0;
     }
+    if (vm->sp[-1].u.i == INT64_MIN)
+        return vm_error(vm, "integer overflow in abs");
     return vm->sp[-1].u.i < 0 ? p_negate(vm) : 0;
 }
 
