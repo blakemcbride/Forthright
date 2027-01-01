@@ -413,8 +413,8 @@ static int p_copy(VM *vm)
 int vm_arr_push(VM *vm, Arr *a, Cell x)
 {
     if (a->len == a->cap) {
-        size_t cap = a->cap * 2;
-        Cell *v = cap <= MAX_CELLS ? realloc(a->v, cap * sizeof *v) : NULL;
+        size_t cap = a->cap <= MAX_CELLS / 2 ? a->cap * 2 : MAX_CELLS;
+        Cell *v = a->cap < MAX_CELLS ? realloc(a->v, cap * sizeof *v) : NULL;
         if (!v)
             return too_big(vm);
         a->v = v;
