@@ -66,9 +66,10 @@ static void print_declaration(const char *text)
             len++;
         if ((len == 1 && *p == '\\') || (len == 2 && !memcmp(p, "\\\\", 2)))
             p += strcspn(p, "\n");
-        else if (len == 1 && *p == '(')
-            p += strcspn(p, ")") + 1;
-        else {
+        else if (len == 1 && *p == '(') {
+            p += strcspn(p, ")");
+            p += *p == ')';         /* a damaged image may lack it */
+        } else {
             n++;
             if (n == 3 && !(len == 1 && *p == '{'))
                 return;         /* the first two are the colon and the name */
