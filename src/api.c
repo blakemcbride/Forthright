@@ -41,8 +41,11 @@ int vm_register(VM *vm, const char *name, VMFn fn)
 
 int vm_call(VM *vm, const char *name)
 {
-    int i = vm_lookup(vm, name);
-    int rc = i < 0 ? -1 : vm_run_word(vm, vm->words[i]);
+    int in_def = vm->c.in_def, i, rc;
+    vm->c.in_def = 0;           /* a word that is not finished cannot be run */
+    i = vm_lookup(vm, name);
+    vm->c.in_def = in_def;
+    rc = i < 0 ? -1 : vm_run_word(vm, vm->words[i]);
     if (rc && vm->fp == vm->frames)
         vm_drop(vm, vm_depth(vm));
     return rc;

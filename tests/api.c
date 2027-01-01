@@ -67,6 +67,9 @@ int main(void)
     CHECK(vm_call(vm, "nosuch") == -1 && strstr(vm_message(vm), "unknown word nosuch"));
     CHECK(vm_eval(vm, ": f\n") == 0 && vm_pending(vm));
     CHECK(vm_eval(vm, "5 ;\n") == 0 && !vm_pending(vm) && vm_call(vm, "f") == 0 && top(vm) == 5);
+    CHECK(vm_eval(vm, ": f 6\n") == 0 && vm_call(vm, "f") == 0 && top(vm) == 5);
+    CHECK(vm_eval(vm, ";\n") == 0 && vm_call(vm, "f") == 0 && top(vm) == 6);
+    CHECK(vm_eval(vm, ": new 6\n") == 0 && vm_call(vm, "new") == -1 && vm_eval(vm, ";\n") == 0);
     CHECK(vm_eval(vm, ": g") == 0 && vm_finish(vm) == -1 && !vm_pending(vm) && vm_finish(vm) == 0);
     CHECK(vm_eval(other, "sq") == -1);          /* VMs are separate */
     CHECK(vm_eval(vm, "1 2 3 bogus") == -1 && vm_depth(vm) == 0);
