@@ -1115,7 +1115,8 @@ static int p_parse_name(VM *vm)
 static int p_evaluate(VM *vm)
 {
     Compiler *c = &vm->c;
-    int inner = c->word != NULL, rc;
+    int inner = c->word != NULL, in_def = c->in_def, rc;
+    size_t nwords = vm->nwords;
     Cell text;
     if (!vm_get_string(vm, 1, NULL))
         return -1;
@@ -1131,8 +1132,9 @@ static int p_evaluate(VM *vm)
         rc = vm_error(vm, "the text given to evaluate is unfinished");
     if (rc) {
         c->in_comment = 0;
-        if (!inner)
-            discard_word(vm);
+        c->want = W_ANY;        /* the error may be caught */
+        if (!inner || (c->in_def && (!in_def || vm->nwords != nwords)))
+            discard_word(vm);   /* a definition begun in the text */
     }
     RELEASE(text);
     return rc;
