@@ -47,6 +47,8 @@ int vm_call(VM *vm, const char *name)
     vm->c.in_def = in_def;
     if (i < 0)
         rc = -1;
+    else if (vm->words[i]->prim && vm->nested == MAX_NESTED)
+        rc = vm_error(vm, "calls nested too deeply");
     else if (vm->words[i]->prim) {
         vm->nested++;
         rc = vm->words[i]->prim(vm);

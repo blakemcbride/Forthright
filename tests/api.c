@@ -36,6 +36,7 @@ static int keep(VM *vm)             /* s -- n   deals with failures itself */
     n += vm_depth(vm) >= 2 && strcmp(s, "kept") == 0;
     return vm_push_int(vm, n);
 }
+static int endless(VM *vm) { return vm_call(vm, "endless"); }
 static int call_back(VM *vm) { return vm_call(vm, "inner"); }
 static int eval_back(VM *vm) { return vm_eval(vm, "inner\n"); }
 static int swallow(VM *vm)
@@ -132,6 +133,9 @@ int main(void)
     }
 
     /* C calling back into the language */
+    vm_register(vm, "endless", endless);
+    CHECK(vm_call(vm, "endless") == -1 && strstr(vm_message(vm), "nested too deeply"));
+    CHECK(vm_eval(vm, "' endless catch") == 0 && vm_type(vm, 1) == VM_STRING && vm_drop(vm, 1) == 0);
     vm_register(vm, "keep", keep);
     CHECK(vm_push_int(vm, 5) == 0 && vm_push_string(vm, "kept", 4) == 0 && vm_call(vm, "keep") == 0 && top(vm) == 4);
     CHECK(vm_drop(vm, vm_depth(vm)) == 0 && vm_eval(vm, "5 \"kept\" keep") == 0 && top(vm) == 4 && vm_drop(vm, vm_depth(vm)) == 0);
