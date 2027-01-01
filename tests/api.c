@@ -93,6 +93,10 @@ int main(void)
     CHECK(vm_register(vm, "refuse", refuse) == 0 && vm_eval(vm, "' refuse catch \"refused 7\" =") == 0 && top(vm) == -1);
     CHECK(vm_register(vm, "flood", flood) == 0 && vm_eval(vm, "flood") == -1 && strstr(vm_message(vm), "stack overflow"));
 
+    for (n = 0; n < 100000 && vm_call(vm, "clock") == 0; n++)
+        ;
+    CHECK(n < 100000 && strstr(vm_message(vm), "stack overflow") && vm_depth(vm) == 0);
+
     /* namespaces */
     n = 5;
     CHECK(vm_register(vm, "host:count", count) == 0 && vm_eval(vm, "host:count") == 0 && top(vm) == 6);

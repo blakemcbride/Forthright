@@ -287,8 +287,7 @@ static int p_words(VM *vm)
 
 static int p_clock(VM *vm)      /* processor seconds used so far */
 {
-    *vm->sp++ = vm_cell_float((double)clock() / CLOCKS_PER_SEC);
-    return 0;
+    return vm_push_float(vm, (double)clock() / CLOCKS_PER_SEC);
 }
 
 /* x throw raises an error; nil throw does nothing, so "catch throw" passes
