@@ -148,7 +148,9 @@ static void add_quoted(Buf *b, const Str *s)
 }
 
 /* Append the way c would be written in source.  An array inside itself, or
-   nested very deeply, is shown as [...]. */
+   nested very deeply, is shown as [...].  Stops when the text is longer than a
+   string can be: an array that holds the same one many times over may have a text
+   that no memory could hold. */
 void vm_buf_cell(Buf *b, const VM *vm, Cell c, int depth)
 {
     char t[48];
@@ -193,7 +195,7 @@ void vm_buf_cell(Buf *b, const VM *vm, Cell c, int depth)
         }
         a->busy = 1;
         vm_buf_text(b, "[ ");
-        for (i = 0; i < a->len; i++) {
+        for (i = 0; i < a->len && b->len <= MAX_LEN; i++) {
             vm_buf_cell(b, vm, a->v[i], depth + 1);
             vm_buf_text(b, " ");
         }

@@ -208,8 +208,13 @@ static int show(VM *vm, const char *name, int raw)
     } else {
         Buf b = { NULL, 0, 0 };
         vm_buf_cell(&b, vm, c, 0);
-        fwrite(b.s, 1, b.len, stdout);
+        if (b.len <= MAX_LEN)
+            fwrite(b.s, 1, b.len, stdout);
         free(b.s);
+        if (b.len > MAX_LEN) {
+            RELEASE(c);
+            return vm_error(vm, "%s: the array is too large to show", name);
+        }
     }
     RELEASE(c);
     return 0;
@@ -229,9 +234,13 @@ static int p_dots(VM *vm)
 {
     Buf b = { NULL, 0, 0 };
     const Cell *c;
-    for (c = vm->stack; c < vm->sp; c++) {
+    for (c = vm->stack; c < vm->sp && b.len <= MAX_LEN; c++) {
         vm_buf_cell(&b, vm, *c, 0);
         vm_buf_add(&b, " ", 1);
+    }
+    if (b.len > MAX_LEN) {
+        free(b.s);
+        return vm_error(vm, ".s: the stack is too large to show");
     }
     printf("<%ld> ", (long)(vm->sp - vm->stack));
     if (b.len)
