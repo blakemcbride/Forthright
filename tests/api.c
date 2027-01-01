@@ -140,6 +140,8 @@ int main(void)
     CHECK(vm_eval(other, "\"build/api-test.img\" load-all host:count") == 0 && top(other) == 3);
     CHECK(vm_call(other, "host:twice") == 0 && top(other) == 8);
     CHECK(vm_eval(other, "erase-all") == 0 && vm_eval(other, "host:count") == 0 && top(other) == 5 && vm_eval(other, "host:twice") == -1);
+    CHECK(vm_eval(other, "namespace host : count 99 ; public namespace main host:count") == 0 && top(other) == 99);
+    CHECK(vm_eval(other, "\"host\" erase-namespace") == 0 && vm_eval(other, "host:count") == 0 && top(other) == 6);
     vm_free(other);
     other = vm_new();
     CHECK(vm_eval(other, "\"build/api-test.img\" load-all") == -1 && strstr(vm_message(other), "needs the word host:count"));

@@ -154,7 +154,8 @@ int vm_space_busy(VM *vm, const char *what)
 }
 
 /* Take away the names in a namespace.  Words written in C stay, as nothing in
-   the language could bring them back. */
+   the language could bring them back.  One that had been redefined gets its name
+   back. */
 void vm_space_unname(VM *vm, uint32_t ns)
 {
     size_t i;
@@ -169,6 +170,9 @@ void vm_space_unname(VM *vm, uint32_t ns)
             w->erased = 1;
     }
     vm_dict_forget(vm);
+    for (i = 0; left && i < vm->nwords; i++)
+        if (vm->words[i] && vm->words[i]->ns == ns && vm->words[i]->prim)
+            vm_dict_publish(vm, (uint32_t)i);
     vm->last = NULL;
     vm->spaces[ns].gone = !left && ns != NS_MAIN && ns != vm->ns;
 }
