@@ -126,6 +126,23 @@ fail:
     return -1;
 }
 
+/* How many bytes the character at s has, of the n that are left; 1 if they are not
+   valid UTF-8. */
+static size_t char_len(const unsigned char *s, size_t n)
+{
+    size_t len = s[0] < 0xc2 ? 1 : s[0] < 0xe0 ? 2 : s[0] < 0xf0 ? 3 : s[0] < 0xf5 ? 4 : 1, k;
+    if (len > n)
+        return 1;
+    for (k = 1; k < len; k++)
+        if ((s[k] & 0xc0) != 0x80)
+            return 1;
+    if ((s[0] == 0xe0 && s[1] < 0xa0) || (s[0] == 0xf0 && s[1] < 0x90) ||  /* too long */
+        (s[0] == 0xed && s[1] > 0x9f) ||        /* half of a pair in UTF-16 */
+        (s[0] == 0xf4 && s[1] > 0x8f))          /* above 10FFFF */
+        return 1;
+    return len;
+}
+
 /* The characters of UTF-8 text, as strings.  A byte that is not part of valid
    text becomes a string of its own. */
 static int p_chars(VM *vm)
@@ -140,11 +157,7 @@ static int p_chars(VM *vm)
     if (!a)
         return -1;
     while (i < s->len) {
-        unsigned char ch = (unsigned char)s->s[i];
-        size_t n = ch < 0xc0 ? 1 : ch < 0xe0 ? 2 : ch < 0xf0 ? 3 : ch < 0xf8 ? 4 : 1, k;
-        for (k = 1; k < n; k++)
-            if (i + k >= s->len || ((unsigned char)s->s[i + k] & 0xc0) != 0x80)
-                n = 1;
+        size_t n = char_len((const unsigned char *)s->s + i, s->len - i);
         if (add_piece(vm, a, s->s + i, n)) {
             vm_obj_free(&a->h);
             return -1;

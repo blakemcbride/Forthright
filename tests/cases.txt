@@ -424,3 +424,6 @@ namespace : => -:1: : cannot be used as a name
 # Hexadecimal is only for integers.
 "0x1p3" num . "0x1.8" num . "-0x1F" num . "0x" num . => nil nil -31 nil
 0x1p3 => -:1: unknown word 0x1p3
+
+# Only valid UTF-8 makes a character of several bytes.
+: n { bytes -- n }  bytes ' chr map "" join chars len ;\n[ 237 160 128 ] n . [ 237 159 191 ] n . [ 192 128 ] n . [ 224 159 128 ] n . [ 224 160 128 ] n . [ 240 143 128 128 ] n . [ 240 144 128 128 ] n . [ 244 143 191 191 ] n . [ 244 144 128 128 ] n . [ 245 128 128 128 ] n . [ 194 ] n . => 3 1 2 3 1 4 1 1 4 4 1
