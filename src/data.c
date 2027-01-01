@@ -1,4 +1,5 @@
 /* data.c - strings and arrays. */
+#include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -109,6 +110,19 @@ void vm_buf_text(Buf *b, const char *s)
     vm_buf_add(b, s, strlen(s));
 }
 
+/* The C library writes numbers the way the program's locale wants them.  Here
+   they always have a point. */
+void vm_plain_point(char *t)
+{
+    const char *point = localeconv()->decimal_point;
+    size_t n = strlen(point);
+    char *p = n ? strstr(t, point) : NULL;
+    if (p) {
+        *p = '.';
+        memmove(p + 1, p + n, strlen(p + n) + 1);
+    }
+}
+
 static void add_quoted(Buf *b, const Str *s)
 {
     size_t i;
@@ -154,6 +168,7 @@ void vm_buf_cell(Buf *b, const VM *vm, Cell c, int depth)
             if (strtod(t, NULL) == c.u.f)
                 break;
         }
+        vm_plain_point(t);
         if (!strpbrk(t, ".en"))         /* also skips inf and nan */
             strcat(t, ".0");
         vm_buf_text(b, t);

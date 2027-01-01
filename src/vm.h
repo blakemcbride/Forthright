@@ -259,6 +259,7 @@ extern const Prim vm_data_prims[];         /* ends with a NULL name */
 Str *vm_str_new(VM *vm, size_t n);
 Arr *vm_arr_new(VM *vm, size_t n);
 int  vm_str_compare(const Str *a, const Str *b);
+void vm_plain_point(char *t);       /* a number: undo what the locale did */
 void vm_buf_add(Buf *b, const char *s, size_t n);
 void vm_buf_text(Buf *b, const char *s);
 void vm_buf_cell(Buf *b, const VM *vm, Cell c, int depth);

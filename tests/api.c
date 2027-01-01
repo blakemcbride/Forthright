@@ -1,4 +1,5 @@
 /* Tests of the C interface. */
+#include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -109,6 +110,12 @@ int main(void)
     CHECK(strcmp(vm_namespace(vm), "geo") == 0 && vm_eval(vm, "namespace main") == 0 && strcmp(vm_namespace(vm), "main") == 0);
     CHECK(vm_call(vm, "geo:pub") == 0 && top(vm) == 2 && vm_call(vm, "geo:hid") == -1 && strstr(vm_message(vm), "geo:hid is private"));
     CHECK(vm_register(vm, "a:b:c", count) == -1 && vm_register(vm, ":x", count) == -1 && vm_register(vm, "x:", count) == -1);
+
+    /* a locale with a decimal comma, if there is one */
+    if (setlocale(LC_NUMERIC, "de_DE.UTF-8") || setlocale(LC_NUMERIC, "de_DE") || setlocale(LC_NUMERIC, "de-DE")) {
+        CHECK(vm_eval(vm, "1.5 2.25 + str \"3.75\" = \"1.5\" num 1.5 = and 2.5 1 fixed \"2.5\" = and \"1,5\" num nil = and 1e3 str \"1000.0\" = and") == 0 && top(vm) == -1);
+        setlocale(LC_NUMERIC, "C");
+    }
 
     /* C calling back into the language */
     vm_register(vm, "call-back", call_back);

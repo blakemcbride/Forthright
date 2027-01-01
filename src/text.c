@@ -266,6 +266,7 @@ static int p_fixed(VM *vm)
     if (with_count(vm, "fixed", 100) || vm_get_float(vm, 2, &d))
         return -1;
     snprintf(b, sizeof b, "%.*f", (int)TOP(1).u.i, d);
+    vm_plain_point(b);
     return vm_result_text(vm, 2, b, strlen(b));
 }
 

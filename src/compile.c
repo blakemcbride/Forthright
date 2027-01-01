@@ -3,6 +3,7 @@
    Outside a definition, each line is compiled into a nameless word and run
    once no control structure is open, so loops and tests work at the prompt. */
 #include <errno.h>
+#include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -592,6 +593,32 @@ static int is_digit(char ch)
     return ch >= '0' && ch <= '9';
 }
 
+/* All of t as a float, with a point whatever the program's locale is.  0 if it is
+   something else. */
+static int parse_float(const char *t, double *d)
+{
+    const char *point = localeconv()->decimal_point, *dot = strchr(t, '.');
+    char *end;
+    Buf b = { NULL, 0, 0 };
+    int ok;
+    if (strcmp(point, ".") == 0) {
+        *d = strtod(t, &end);
+        return !*end;
+    }
+    if (*point && strstr(t, point))
+        return 0;
+    vm_buf_add(&b, t, dot ? (size_t)(dot - t) : strlen(t));
+    if (dot) {
+        vm_buf_text(&b, point);
+        vm_buf_text(&b, dot + 1);
+    }
+    vm_buf_add(&b, "", 1);
+    *d = strtod(b.s, &end);
+    ok = !*end;
+    free(b.s);
+    return ok;
+}
+
 /* 1 if t is a number, 0 if not, -1 if it is an integer that is too large. */
 int vm_parse_number(const char *t, Cell *v)
 {
@@ -612,8 +639,7 @@ int vm_parse_number(const char *t, Cell *v)
         *v = vm_cell_int(i);
         return 1;
     }
-    d = strtod(t, &end);
-    if (*end)
+    if (!parse_float(t, &d))
         return 0;
     *v = vm_cell_float(d);
     return 1;
