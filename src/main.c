@@ -41,10 +41,23 @@ static int run_stdin(VM *vm)
     return rc;
 }
 
+/* End the program.  Output that was lost turns success into failure. */
+static void finish(int status)
+{
+    int lost = fflush(stdout) != 0;
+    if (lost || ferror(stdout)) {
+        fputs("cannot write the output\n", stderr);
+        if (status == EXIT_SUCCESS)
+            status = EXIT_FAILURE;
+    }
+    exit(status);
+}
+
 static int bye(VM *vm)
 {
     (void)vm;
-    exit(EXIT_SUCCESS);
+    finish(EXIT_SUCCESS);
+    return 0;
 }
 
 static int halt(VM *vm)                 /* n halt: stop with exit status n */
@@ -54,7 +67,8 @@ static int halt(VM *vm)                 /* n halt: stop with exit status n */
         return -1;
     if (n < 0 || n > 255)
         return vm_error(vm, "halt needs a status from 0 to 255");
-    exit((int)n);
+    finish((int)n);
+    return 0;
 }
 
 /* The arguments after the script's name, as an array of strings. */
@@ -145,5 +159,6 @@ int main(int argc, char **argv)
             vm_report(vm, stderr);
     }
     vm_free(vm);
-    return rc ? EXIT_FAILURE : EXIT_SUCCESS;
+    finish(rc ? EXIT_FAILURE : EXIT_SUCCESS);
+    return 0;
 }
