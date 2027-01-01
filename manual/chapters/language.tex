@@ -136,8 +136,8 @@ from source.
 
 \subsection{Numbers of different types}
 
-When an arithmetic word or comparison gets an integer and a float, the integer is first converted to a float.
-An integer beyond $2^{53}$ may be rounded by this. Two integers are always compared exactly.
+When an arithmetic word gets an integer and a float, the integer is first converted to a float.
+An integer beyond $2^{53}$ may be rounded by this. Comparisons do not round: they are always exact.
 
 \subsection{Equality and order}
 
