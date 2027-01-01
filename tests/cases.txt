@@ -420,3 +420,7 @@ namespace : => -:1: : cannot be used as a name
 # Nested evaluate, up to the limit.
 : e { n } n if n 1 - "e" evaluate then ; 90 e "deep" print 200 ' e catch print => deepcalls nested too deeply
 : m "m" evaluate ; immediate\n: t ' m catch print ; immediate\n: u t ; => calls nested too deeply
+
+# Hexadecimal is only for integers.
+"0x1p3" num . "0x1.8" num . "-0x1F" num . "0x" num . => nil nil -31 nil
+0x1p3 => -:1: unknown word 0x1p3

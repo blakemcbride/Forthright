@@ -626,20 +626,22 @@ int vm_parse_number(const char *t, Cell *v)
     char *end;
     long long i;
     double d;
+    int hex;
 
     if (*p == '-' || *p == '+')
         p++;
     if (!is_digit(p[0]) && !(p[0] == '.' && is_digit(p[1])))
         return 0;
+    hex = p[0] == '0' && (p[1] == 'x' || p[1] == 'X');
     errno = 0;
-    i = strtoll(t, &end, p[0] == '0' && (p[1] == 'x' || p[1] == 'X') ? 16 : 10);
+    i = strtoll(t, &end, hex ? 16 : 10);
     if (!*end) {
         if (errno == ERANGE || i < INT64_MIN || i > INT64_MAX)
             return -1;
         *v = vm_cell_int(i);
         return 1;
     }
-    if (!parse_float(t, &d))
+    if (hex || !parse_float(t, &d))     /* strtod knows hexadecimal floats */
         return 0;
     *v = vm_cell_float(d);
     return 1;
