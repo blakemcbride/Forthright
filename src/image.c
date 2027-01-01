@@ -539,6 +539,21 @@ static int get_one_word(In *in)
     return in->bad ? -1 : 0;
 }
 
+/* The newest word of that name that is built in or written in C, or -1.  In a
+   namespace, a later definition may have taken its name. */
+static int find_outside(const VM *vm, uint32_t ns, const char *name)
+{
+    int i = vm_dict_find(vm, ns, name);
+    if (i >= 0 && is_outside(vm->words[i]))
+        return i;
+    for (i = (int)vm->nwords - 1; i >= 0; i--) {
+        const Word *w = vm->words[i];
+        if (w && w->ns == ns && w->prim && strcmp(w->name, name) == 0)
+            break;
+    }
+    return i;
+}
+
 static int get_outside(In *in)
 {
     VM *vm = in->vm;
@@ -551,8 +566,8 @@ static int get_outside(In *in)
         if (in->bad || ns >= in->nspaces)
             in->bad = 1;
         else {
-            w = vm_dict_find(vm, in->spaces[ns], name);
-            if (w < 0 || !is_outside(vm->words[w])) {
+            w = find_outside(vm, in->spaces[ns], name);
+            if (w < 0) {
                 vm_error(vm, "%.80s needs the word %.40s:%.80s, which this program does not have",
                          in->file, vm->spaces[in->spaces[ns]].name, name);
                 free(name);
