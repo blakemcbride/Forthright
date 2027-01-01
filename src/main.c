@@ -12,7 +12,7 @@
 #include <windows.h>
 #endif
 
-static char *read_all(FILE *f)
+static char *read_all(FILE *f, size_t *len)
 {
     size_t n = 0, cap = 4096, got;
     char *b = vm_xrealloc(NULL, cap);
@@ -22,16 +22,21 @@ static char *read_all(FILE *f)
             b = vm_xrealloc(b, cap *= 2);
     }
     b[n] = 0;
+    *len = n;
     return b;
 }
 
 /* Run standard input as a script. */
 static int run_stdin(VM *vm)
 {
-    char *text = read_all(stdin);
+    size_t n;
+    char *text = read_all(stdin, &n);
     int rc;
     vm_set_file(vm, "-");
-    rc = vm_eval(vm, text) || vm_finish(vm);
+    if (strlen(text) != n)
+        rc = vm_error(vm, "standard input is not a source file");
+    else
+        rc = vm_eval(vm, text) || vm_finish(vm);
     free(text);
     return rc;
 }

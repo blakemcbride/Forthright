@@ -31,6 +31,15 @@ else
     fail=$((fail + 1))
     echo "FAIL: script: $got"
 fi
+# A zero byte in standard input.
+got=$(printf '1 .\n\0 2 .\n' | "$forthright" - 2>&1; echo $?)
+if [ "$got" = 'standard input is not a source file
+1' ]; then
+    pass=$((pass + 1))
+else
+    fail=$((fail + 1))
+    echo "FAIL: zero byte: $got"
+fi
 # A link that leads nowhere is still in the way of a new name.
 if ln -s nowhere "$tmp/link" 2>/dev/null && [ -L "$tmp/link" ] && echo 1 > "$tmp/file"; then
     got=$(echo "\"$tmp/file\" \"$tmp/link\" rename-file" | "$forthright" - 2>&1)
